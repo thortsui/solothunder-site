@@ -1,0 +1,20 @@
+/* 裝飾層：石頭背景、頂列下緣的裂石、雷帶畫布。雷帶的動作在 js/decor.js
+   可用變數：--top-h（頂列高度）、--hero-h（大封面高度） */
+/* 石材：碎裂玄武岩＋黑曜石。--stone 是一塊拼貼的顯示寬度，stone、top、glow-1～3 要成套一起換 */
+:root{--stone:1200px;--seams:url(../assets/decor/glow-1.webp) center top/var(--stone),url(../assets/decor/glow-2.webp) center top/var(--stone),url(../assets/decor/glow-3.webp) center top/var(--stone)}
+.decor{position:absolute;inset:0;z-index:0;pointer-events:none;background:url(../assets/decor/stone.webp) center top/var(--stone)}
+.decor-top{position:absolute;inset:0 0 auto;height:calc(var(--top-h) + 14px);background:linear-gradient(#0009,#0005 70%,#0002),url(../assets/decor/top.webp) center top/var(--stone)}
+/* 石縫金光：三層輪流慢慢變亮，看起來像光在石縫裡流動；不會整片同時亮 */
+.seam{position:absolute;inset:0;background:url(../assets/decor/glow-1.webp) center top/var(--stone);opacity:.15;animation:seam 12s ease-in-out infinite paused}
+.seam+.seam{background-image:url(../assets/decor/glow-2.webp);animation-delay:-8s}
+.seam+.seam+.seam{background-image:url(../assets/decor/glow-3.webp);animation-delay:-4s}
+.seams-on .seam{animation-play-state:running}
+@keyframes seam{50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.seam{animation:none;opacity:.6}}
+/* 疊在大封面上緣；頂列要在最上面，標誌、分頁、搜尋才不會被閃電蓋到 */
+.decor-over{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.top{z-index:3}
+.decor-ledge{position:absolute;left:0;right:0;top:calc(var(--top-h) - 46px);height:85px;background:url(../assets/decor/ledge.webp) center/1200px 100% repeat-x;-webkit-mask:linear-gradient(#0000,#000 28px);mask:linear-gradient(#0000,#000 28px)}
+.decor-over canvas{position:absolute;left:0;top:0}
+main{padding-top:14px}
+.hero{height:calc(var(--hero-h) - 14px)}
