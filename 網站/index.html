@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SoloThunder 獨雷｜遊戲、3D、Maker</title>
+<meta name="description" content="SoloThunder 獨雷的個人作品首頁：打開瀏覽器就能玩的遊戲，還有 3D 和 Maker 作品。">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/touch-icon.png">
+<!-- 分享預覽圖一定要寫完整網址，換網域時這兩行要改 -->
+<meta property="og:url" content="https://solothunder.com/">
+<meta property="og:image" content="https://solothunder.com/assets/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="SoloThunder">
+<meta property="og:title" content="SoloThunder 獨雷">
+<meta property="og:description" content="打開瀏覽器就能玩的遊戲，還有 3D 和 Maker 作品。">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="assets/decor/stone.webp">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/decor.css">
+<script>
+/* 進站石牆：畫面出來前就要決定要不要蓋上。同一次造訪只播一次 */
+(function(){try{if(sessionStorage.getItem('st-intro'))return;sessionStorage.setItem('st-intro','1');
+document.documentElement.classList.add(matchMedia('(prefers-reduced-motion:reduce)').matches?'intro-fade':'intro')}catch(e){}})();
+</script>
+<script defer src="js/games.js"></script>
+<script defer src="js/social.js"></script>
+<script defer src="js/effects.js"></script>
+<script defer src="js/intro.js"></script>
+<script defer src="js/carousel.js"></script>
+<script defer src="js/site.js"></script>
+<script defer src="js/decor.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+
+<div class="page">
+  <!-- ▼ 裝飾層：這一塊、css/decor.css、js/decor.js 和 assets/decor/ ▼ -->
+  <div class="decor" aria-hidden="true"><i class="seam"></i><i class="seam"></i><i class="seam"></i><i class="decor-top"></i></div>
+  <div class="decor-over" aria-hidden="true"><i class="decor-ledge"></i></div>
+  <!-- ▲ 裝飾層結束 ▲ -->
+
+  <header class="top">
+    <a class="logo" href="#games" aria-label="SoloThunder 首頁">
+      <img src="assets/logo-mark.webp" alt="" width="143" height="150">
+      <img src="assets/logo-word.webp" alt="" width="458" height="120">
+    </a>
+    <nav class="tabs" aria-label="主分頁">
+      <a href="#games" data-tab="games" aria-current="page">Games</a>
+      <a href="#3d" data-tab="3d">3D</a>
+      <a href="#maker" data-tab="maker">Maker</a>
+    </nav>
+    <button class="find-btn" type="button" aria-label="搜尋遊戲" aria-expanded="false" aria-controls="find">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+    </button>
+    <form class="find" id="find" role="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+      <input type="search" placeholder="搜尋遊戲" aria-label="搜尋遊戲" autocomplete="off" enterkeyhint="search">
+    </form>
+    <ul class="social" aria-label="社群媒體"></ul>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1 class="sr">SoloThunder 獨雷</h1>
+
+    <div data-panel="games">
+      <section class="hero" aria-roledescription="輪播" aria-label="主打遊戲">
+        <div class="slides"></div>
+        <canvas class="hero-fx" aria-hidden="true"></canvas>
+        <button class="arrow prev" type="button" aria-label="上一支"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="arrow next" type="button" aria-label="下一支"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <div class="hero-bar">
+          <div class="dots"></div>
+          <button class="pause" type="button" aria-label="暫停輪播"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
+        </div>
+      </section>
+
+      <section class="wall" aria-labelledby="wall-title">
+        <div class="wall-head">
+          <h2 id="wall-title">全部遊戲</h2>
+          <div class="cats" role="group" aria-label="遊戲分類"></div>
+        </div>
+        <p class="note" role="status"></p>
+        <ul class="grid"></ul>
+      </section>
+    </div>
+
+    <section class="soon" data-panel="3d" aria-labelledby="t3d" hidden><h2 id="t3d">3D</h2><p>內容待放</p></section>
+    <section class="soon" data-panel="maker" aria-labelledby="tmk" hidden><h2 id="tmk">Maker</h2><p>內容待放</p></section>
+
+    <noscript><p class="soon">請開啟 JavaScript 才能看到遊戲清單。</p></noscript>
+  </main>
+</div>
+
+<!-- 進站石牆（js/intro.js）；就算程式壞掉，css 也會在 3.5 秒後自動移除 -->
+<div class="gate" aria-hidden="true"><i class="gate-l"></i><i class="gate-r"></i><canvas></canvas></div>
+</body>
+</html>

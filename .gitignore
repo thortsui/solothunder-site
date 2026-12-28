@@ -1,0 +1,8 @@
+# 設計過程的稿子和截圖，只留在電腦
+設計稿/
+.playwright-mcp/
+node_modules/
+__pycache__/
+*.log
+.env
+.claude/settings.local.json
