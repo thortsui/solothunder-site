@@ -1,0 +1,36 @@
+name: 同步到 Cloudflare
+# 首頁或任何一個公開、有開 GitHub Pages 的倉庫更新後，把成品一起發布到 Cloudflare。
+# 不接受 pull_request 觸發，外人碰不到金鑰。
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '7,17,27,37,47,57 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: build
+        run: node 同步/sync.mjs dist
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          STATE_URLS: https://solothunder.com/sync-state.json
+      - if: steps.build.outputs.changed == 'true'
+        run: npx --yes wrangler@4.177.0 deploy --config 同步/wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
