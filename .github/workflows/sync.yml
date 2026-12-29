@@ -16,15 +16,20 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    env:
+      READY: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}   # 金鑰還沒放就整個跳過
     steps:
-      - uses: actions/checkout@v4
+      - if: env.READY == 'true'
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - if: env.READY == 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: 22
       - id: build
+        if: env.READY == 'true'
         run: node 同步/sync.mjs dist
         env:
           GITHUB_TOKEN: ${{ github.token }}

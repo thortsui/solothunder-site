@@ -67,7 +67,7 @@ main:focus{outline:0}
 /* 空格：封面和名稱還沒放時的樣子 */
 .blank{background:linear-gradient(hsl(0 0% var(--l)),hsl(0 0% calc(var(--l)*.62)))}
 .blank-name{display:block;width:min(340px,44vw);height:30px;background:#ffffff38;border-radius:4px}
-.arrow{position:absolute;top:50%;translate:0 -50%;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#000000b3;color:#fff}
+.arrow{position:absolute;z-index:2;top:50%;translate:0 -50%;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#000000b3;color:#fff}
 .arrow svg{width:30px;height:30px}
 .arrow:hover,.pause:hover{background:#000;color:var(--gold)}
 .prev{left:24px}.next{right:24px}
@@ -174,5 +174,11 @@ li.zap .card{filter:brightness(1.15)}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .wall-head{gap:14px;margin-bottom:12px}
   .card{border-radius:14px}.card b{font-size:15px}
+}
+/* 矮的手機畫面：名稱和按鈕排成一排，箭頭往上移，才不會疊在一起 */
+@media(max-width:600px) and (max-height:720px){
+  .slide-info{display:flex;align-items:center;gap:12px;bottom:60px}
+  .slide-name{font-size:24px}.slide-go{margin:0;padding:7px 18px;font-size:16px;flex:none}
+  .arrow{top:42%}
 }
 @media(prefers-reduced-motion:reduce){.cats .shine::after{animation:none}*{transition-duration:.01ms!important}.hero.fade .slide{transition:opacity .4s,visibility .4s!important}}

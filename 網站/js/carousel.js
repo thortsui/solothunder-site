@@ -7,10 +7,14 @@ const hero=document.querySelector('.hero'),box=hero.querySelector('.slides'),fx=
 const list=GAMES.filter(g=>g.carousel).slice(0,5),SHADES=[36,56,24,46,66];
 if(!list.length){hero.hidden=true;return}
 
+/* 封面用到才下載：loads[i]＝還沒開始下載，ready[i]＝正在下載。先載第一張，之後每次只多載下一張 */
+const loads=[],ready=[],load=i=>{if(loads[i])loads[i]();return ready[i]};
+
 const slides=list.map((g,i)=>{
   const live=isLive(g),el=document.createElement(live?'a':'div');el.className='slide';if(live)el.href=g.url;
   const wide=g.wide||g.cover||g.tall,tall=g.tall||wide;
-  if(wide){el.classList.add('has-img');const p=document.createElement('picture'),s=document.createElement('source'),m=new Image;s.media='(max-aspect-ratio:1/1)';s.srcset=tall;m.alt=g.name?'':'遊戲封面';m.draggable=false;if(i)m.loading='lazy';m.src=wide;p.append(s,m);el.append(p)}
+  if(wide){el.classList.add('has-img');const p=document.createElement('picture'),s=document.createElement('source'),m=new Image;s.media='(max-width:600px) and (max-aspect-ratio:1/1)';m.alt=g.name?'':'遊戲封面';m.draggable=false;if(!i)m.fetchPriority='high';p.append(s,m);el.append(p);
+    loads[i]=()=>{loads[i]=null;s.srcset=tall;m.src=wide;ready[i]=m.decode().catch(()=>{}).then(()=>{ready[i]=null})}}
   else{el.classList.add('blank');el.style.setProperty('--l',SHADES[i]+'%')}
   const info=document.createElement('span');info.className='slide-info';
   if(g.name){const n=document.createElement('span');n.className='slide-name';n.textContent=g.name;info.append(n)}
@@ -24,16 +28,20 @@ const slides=list.map((g,i)=>{
 });
 if(slides.length<2)hero.querySelectorAll('.arrow,.hero-bar').forEach(e=>e.hidden=true);
 
-let now=0,cancel=null,seed=1;
+let now=0,cancel=null,seed=1,want=0;
 function mark(i){now=i;slides.forEach((s,k)=>{s.classList.toggle('on',k===i);s.inert=k!==i});[...dots.children].forEach((d,k)=>k===i?d.setAttribute('aria-current','true'):d.removeAttribute('aria-current'))}
 function go(i,dir=1,byUser=false){
-  i=(i+slides.length)%slides.length;if(i===now)return;
+  i=(i+slides.length)%slides.length;const id=++want;if(i===now)return;
+  const wait=load(i);if(wait){clearTimeout(timer);Promise.race([wait,new Promise(r=>setTimeout(r,2500))]).then(()=>{if(id===want)turn(i,dir,byUser)});return} // 圖還沒好就先等，最多 2.5 秒
+  turn(i,dir,byUser);
+}
+function turn(i,dir,byUser){
   if(cancel)cancel();
   box.setAttribute('aria-live',byUser?'polite':'off');
   const old=slides[now],refocus=document.activeElement===old;
   const bolt=!reduced.matches&&hero.offsetWidth>0&&!document.hidden&&flash();hero.classList.toggle('fade',!bolt); // 連按太快就改成淡入，不再閃
   if(bolt)split(old,dir);
-  mark(i);if(refocus)slides[i].focus({preventScroll:true});restart();
+  mark(i);load((i+1)%slides.length);if(refocus)slides[i].focus({preventScroll:true});restart();
 }
 /* 舊封面複製成左右兩半，各自沿裂線裁切後滑開 */
 function split(old,dir){
@@ -83,5 +91,6 @@ addEventListener('pointerup',e=>{if(!down||!e.isPrimary)return;const x=e.clientX
 addEventListener('pointercancel',()=>down=null);
 hero.addEventListener('click',e=>{if(swiped){e.preventDefault();e.stopPropagation();swiped=false}},true);
 
-mark(0);restart();Promise.resolve(window.introDone).then(()=>set('intro',false));
+mark(0);load(0);restart();
+Promise.resolve(window.introDone).then(()=>{set('intro',false);const next=()=>load(1%slides.length);document.readyState==='complete'?next():addEventListener('load',next,{once:true})});
 })();

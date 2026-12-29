@@ -21,3 +21,5 @@ solothunder.com 的首頁，分頁有 Games／3D／Maker。點遊戲會開原本
 - 2026-12-29：頂列右邊加上 YouTube、Instagram、Threads 圖示（網址在 `網站/js/social.js`）。尚未上線。
 - 2026-12-29：全站石頭換成「碎裂玄武岩＋黑曜石」，格子牆背景加上慢慢流動的石縫金光；分類按鈕改成選中拋光黃金、未選黑曜石。首次載入約 514KB。尚未上線。
 - 2026-12-29：正式上線到 solothunder.com（GitHub Pages＋Cloudflare DNS，強制 HTTPS）。已確認 https://solothunder.com/ 能開，http 和 www 會自動轉過去；原本的遊戲抽查冰淇淋店、象棋都能開。遊戲格還是空格。
+- 2026-12-29：放上 11 支遊戲的封面、名稱、分類（動作、多人連線、鏡頭體感、棋類學習）和搜尋別名，輪播放前 5 支，新增「單腳跳過街」；分享預覽圖換成新石材。11 個遊戲連結都確認能開。首次載入約 1.1MB。
+- 2026-12-29：新增 `同步/` 和 `.github/workflows/sync.yml`，準備改放 Cloudflare：公開而且有開 GitHub Pages 的倉庫更新後會自動同步到 `solothunder.com/<倉庫>/`；已發過影片的四支列在 `同步/stay-on-github.json`，留在原網址。本機測過，還沒啟用（等 Cloudflare 金鑰）。
