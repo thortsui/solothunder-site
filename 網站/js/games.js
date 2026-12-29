@@ -18,14 +18,14 @@ window.CATEGORIES=[
   {id:'brain',name:'棋類學習'},
 ];
 
-// 發過影片的遊戲留在 GITHUB；其他的用 HERE（會自動同步，名單在 同步/stay-on-github.json）
-const GITHUB='https://thortsui.github.io/',HERE='https://solothunder.com/',ART='assets/covers/';
+// 每支遊戲都是 solothunder.com/<倉庫名>/，會自動同步
+const HERE='https://solothunder.com/',ART='assets/covers/';
 window.GAMES=[
-  {name:'黏土冰淇淋店',url:GITHUB+'Ice-cream-game/',
+  {name:'黏土冰淇淋店',url:HERE+'Ice-cream-game/',
    cover:ART+'ice-cream.webp',wide:ART+'ice-cream-wide.webp',tall:ART+'ice-cream-tall.webp',
    category:['party'],carousel:true,
    keywords:'冰淇淋店 冰淇淋 黏土 刨冰 霜淇淋 開店 ice cream clay shop'},
-  {name:'手出法隨',url:GITHUB+'Hand-have-sword/',
+  {name:'手出法隨',url:HERE+'Hand-have-sword/',
    cover:ART+'magic-hands.webp',wide:ART+'magic-hands-wide.webp',tall:ART+'magic-hands-tall.webp',
    category:['camera','action','party'],carousel:true,
    keywords:'符文劍 魔法 手勢 結印 光劍 森林 hand have sword rune sword magic MR AR VR'},
@@ -33,7 +33,7 @@ window.GAMES=[
    cover:ART+'magic-wand.webp',wide:ART+'magic-wand-wide.webp',tall:ART+'magic-wand-tall.webp',
    category:['camera'],carousel:true,
    keywords:'魔杖 魔法 咒語 every thing everything is magic wand spell'},
-  {name:'上課摸魚',url:GITHUB+'Teacher-fight-game/',
+  {name:'上課摸魚',url:HERE+'Teacher-fight-game/',
    cover:ART+'teacher-fight.webp',wide:ART+'teacher-fight-wide.webp',tall:ART+'teacher-fight-tall.webp',
    category:['action'],carousel:true,
    keywords:'老師 教室 學校 打老師 摸魚 teacher fight game school'},
@@ -49,7 +49,7 @@ window.GAMES=[
    cover:ART+'hand-made-fire.webp',wide:'',tall:'',
    category:['camera'],carousel:false,
    keywords:'生火 搓手 木頭 hand made fire game handmade'},
-  {name:'移動聖誕樹',url:GITHUB+'Chistmax-tree-dash/',
+  {name:'移動聖誕樹',url:HERE+'Chistmax-tree-dash/',
    cover:ART+'christmas-tree.webp',wide:'',tall:'',
    category:['action'],carousel:false,
    keywords:'聖誕節 耶誕樹 聖誕老人 christmas chistmax christmax xmas tree dash'},

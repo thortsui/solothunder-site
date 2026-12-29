@@ -6,13 +6,14 @@
 
 電腦或手機的瀏覽器打開就能看。
 
-solothunder.com 的首頁，分頁有 Games／3D／Maker。網站放在 Cloudflare；發過影片的遊戲連到原本的 GitHub Pages，其他的在 `solothunder.com/<倉庫>/`。
+solothunder.com 的首頁，分頁有 Games／3D／Maker。網站放在 Cloudflare，每支遊戲在 `solothunder.com/<倉庫>/`；原本的 GitHub Pages 連結也還能玩。
 
 - 預覽：用瀏覽器打開 `網站/index.html`
 - 加遊戲、改名稱、放封面：只改 `網站/js/games.js`
 - 改社群連結：`網站/js/social.js`
 - 上線方式：推上 `main` 就會自動發布到 Cloudflare（約 2 分鐘）。`.github/workflows/sync.yml` 每 10 分鐘也會檢查一次，把公開而且有開 GitHub Pages 的倉庫同步到 `solothunder.com/<倉庫>/`。要馬上同步：`gh workflow run sync.yml -R thortsui/solothunder-site`
-- 不搬的遊戲（已發過影片）：`同步/stay-on-github.json`
+- 不搬的遊戲寫在 `同步/stay-on-github.json`（目前沒有）
+- 加入主畫面：同步時會把每支遊戲 manifest 的 `id` 改成 `/<倉庫>/`，手機才會當成不同的 App（只改發布的那份）
 - 備援：GitHub Pages 的 `gh-pages` 還留著首頁的一份（只有首頁；切回去時，搬過來的遊戲要改連 `thortsui.github.io`）。Cloudflare 出問題時，把 DNS 那 5 筆改回 DNS only（灰雲）就會切回去；要更新備援：`git push -f origin $(git subtree split --prefix 網站 main):gh-pages`
 - 設計稿和選版截圖只留在電腦，沒有上傳
 
@@ -26,3 +27,4 @@ solothunder.com 的首頁，分頁有 Games／3D／Maker。網站放在 Cloudfla
 - 2026-12-29：放上 11 支遊戲的封面、名稱、分類（動作、多人連線、鏡頭體感、棋類學習）和搜尋別名，輪播放前 5 支，新增「單腳跳過街」；分享預覽圖換成新石材。11 個遊戲連結都確認能開。首次載入約 1.1MB。
 - 2026-12-29：新增 `同步/` 和 `.github/workflows/sync.yml`，準備改放 Cloudflare：公開而且有開 GitHub Pages 的倉庫更新後會自動同步到 `solothunder.com/<倉庫>/`；已發過影片的四支列在 `同步/stay-on-github.json`，留在原網址。本機測過，還沒啟用（等 Cloudflare 金鑰）。
 - 2026-12-29：正式改由 Cloudflare 提供（DNS 改成橘雲、開啟自動轉 https），啟用自動同步。7 支還沒發影片的遊戲改連 `solothunder.com/<倉庫>/`，都確認能開，內容和原網址相同；四支發過影片的留在原網址。
+- 2026-12-29：其餘 4 支（手出法隨、上課摸魚、移動聖誕樹、黏土冰淇淋店）也放到 `solothunder.com/<倉庫>/`，舊的 GitHub 連結保留。修正多支遊戲放在同一網域時，手機會當成同一個 App 的問題。11 個新網址都確認能開。
