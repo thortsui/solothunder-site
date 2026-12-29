@@ -66,7 +66,7 @@ reduced.addEventListener('change',()=>reduced.matches?still():go());
 const decor=document.querySelector('.decor'),shown=new Set;
 const seams=()=>decor.classList.toggle('seams-on',ready&&shown.size>0&&!document.hidden);
 const io=new IntersectionObserver(l=>{l.forEach(e=>shown[e.isIntersecting?'add':'delete'](e.target));seams()});
-document.querySelectorAll('.wall,.soon').forEach(e=>io.observe(e));
+document.querySelectorAll('.wall,.soon,.detail').forEach(e=>io.observe(e));
 document.addEventListener('visibilitychange',seams);
 Promise.resolve(window.introDone).then(()=>{ready=true;go();seams()});
 })();

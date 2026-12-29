@@ -11,7 +11,7 @@ if(!list.length){hero.hidden=true;return}
 const loads=[],ready=[],load=i=>{if(loads[i])loads[i]();return ready[i]};
 
 const slides=list.map((g,i)=>{
-  const live=isLive(g),el=document.createElement(live?'a':'div');el.className='slide';if(live)el.href=g.url;
+  const live=isLive(g),el=document.createElement(live?'a':'div');el.className='slide';if(live)el.href=pageOf(g);
   const wide=g.wide||g.cover||g.tall,tall=g.tall||wide;
   if(wide){el.classList.add('has-img');const p=document.createElement('picture'),s=document.createElement('source'),m=new Image;s.media='(max-width:600px) and (max-aspect-ratio:1/1)';m.alt=g.name?'':'遊戲封面';m.draggable=false;if(!i)m.fetchPriority='high';p.append(s,m);el.append(p);
     loads[i]=()=>{loads[i]=null;s.srcset=tall;m.src=wide;ready[i]=m.decode().catch(()=>{}).then(()=>{ready[i]=null})}}
@@ -19,7 +19,7 @@ const slides=list.map((g,i)=>{
   const info=document.createElement('span');info.className='slide-info';
   if(g.name){const n=document.createElement('span');n.className='slide-name';n.textContent=g.name;info.append(n)}
   else if(!wide)info.innerHTML='<span class="blank-name"></span><span class="sr">遊戲待放</span>';
-  if(live){const b=document.createElement('span');b.className='slide-go';b.textContent='開始玩';info.append(b)}
+  if(live){const b=document.createElement('span');b.className='slide-go';b.textContent='看介紹';info.append(b)}
   el.append(info);el.setAttribute('aria-roledescription','投影片');if(!live)el.setAttribute('role','group');
   el.setAttribute('aria-label',`${i+1}／${list.length} ${g.name||(live?'遊戲':'遊戲待放')}`);el.draggable=false;
   box.append(el);

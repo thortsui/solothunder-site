@@ -6,18 +6,22 @@
 
 電腦或手機的瀏覽器打開就能看。
 
-solothunder.com 的首頁，分頁有 Games／3D／Maker。網站放在 Cloudflare，每支遊戲在 `solothunder.com/<倉庫>/`；原本的 GitHub Pages 連結也還能玩。
+solothunder.com 的首頁，分頁有 Games／3D／遊戲作者。點遊戲會先到介紹頁，按「開始遊戲」才進遊戲。網站放在 Cloudflare，每支遊戲在 `solothunder.com/<倉庫>/`；原本的 GitHub Pages 連結也還能玩。
 
 - 預覽：用瀏覽器打開 `網站/index.html`
+- 遊戲分類：多人、魂系、節日、體感（`games.js` 的 `CATEGORIES`）
+- 介紹頁：網址是 `#game/<倉庫名>`，玩法、人數、基礎教學都寫在 `games.js` 各遊戲的欄位；直接打 `solothunder.com/<倉庫>/` 還是直接進遊戲
+- 遊戲作者：四個分類的內容在 `網站/index.html` 的 `data-panel="author"`，網址是 `#author/daily`、`#author/feedback`、`#author/crazy`、`#author/talk`；最後一個先顯示說明，2 秒後跳到 IG
 - 加遊戲、改名稱、放封面：只改 `網站/js/games.js`
-- 首頁只放「已經發過影片」的遊戲；測試中的放在 `待上架/`（不會發布到首頁），發片後再搬過去
+- 首頁只放「已經發過影片」的遊戲；測試中的放在 `網站/js/early.js`（搶先體驗），首頁最下面「優先體驗」輸入密碼後才看得到，連到 `thortsui.github.io`
+- 發片後的流程：把那一段從 `early.js` 剪到 `games.js`（不要兩邊都留）→ 網址的 `GIT` 改成 `HERE` → 用主畫面圖示重做封面放 `assets/covers/`、刪掉 `assets/early/` 的舊圖 → 補分類、輪播和介紹頁欄位。`待上架/` 是舊備份，已停用
 - 輪播順序：最近發片的 3 支，接著是影片觀看加按讚最高的 2 支，重複的只放一次
 - 改社群連結：`網站/js/social.js`
 - 上線方式：推上 `main`，Cloudflare 內建的自動部署（Workers Builds）就會更新網站，約 1～2 分鐘，不用 Claude 也不用下指令
 - 遊戲更新：遊戲倉庫推送或合併時，GitHub 會通知 Cloudflare，自動同步到 `solothunder.com/<倉庫>/`。新倉庫公開並開好 GitHub Pages 後，執行一次 `node 同步/connect.mjs` 接上通知
 - 只有 `網站/js/games.js` 列出的遊戲會發布；沒列的在官網打不開（404），原本的 GitHub 連結不受影響
 - 備用的同步：`gh workflow run sync.yml -R thortsui/solothunder-site`
-- 封面一律用該遊戲「加入主畫面的圖示」圖案製作；`待上架/covers/` 裡的舊封面還是遊戲截圖，上架時要重做
+- 封面一律用該遊戲「加入主畫面的圖示」圖案製作；`assets/early/` 裡的封面還是遊戲截圖，上架時要重做
 - 加入主畫面：同步時會把每支遊戲 manifest 的 `id` 改成 `/<倉庫>/`，手機才會當成不同的 App（只改發布的那份）
 - 備援：GitHub Pages 的 `gh-pages` 還留著首頁的一份（只有首頁；切回去時，搬過來的遊戲要改連 `thortsui.github.io`）。Cloudflare 出問題時，把 DNS 那 5 筆改回 DNS only（灰雲）就會切回去；要更新備援：`git push -f origin $(git subtree split --prefix 網站 main):gh-pages`
 - 設計稿和選版截圖只留在電腦，沒有上傳
@@ -35,3 +39,4 @@ solothunder.com 的首頁，分頁有 Games／3D／Maker。網站放在 Cloudfla
 - 2026-12-29：其餘 4 支（手出法隨、上課摸魚、移動聖誕樹、黏土冰淇淋店）也放到 `solothunder.com/<倉庫>/`，舊的 GitHub 連結保留。修正多支遊戲放在同一網域時，手機會當成同一個 App 的問題。11 個新網址都確認能開。
 - 2026-12-29：首頁只留發過影片的 4 支（黏土冰淇淋店、移動聖誕樹、上課摸魚、手出法隨），其餘 7 支移到 `待上架/`；輪播改成最新 3 支加熱門 2 支（去掉重複後是 4 支），補上移動聖誕樹的輪播圖，重做分享預覽圖。4 個連結都確認能開。
 - 2026-12-29：自動同步改用 Cloudflare 內建功能，11 個遊戲倉庫都接上推送通知；4 支遊戲的封面、輪播圖和分享圖改用主畫面圖示的圖案；沒發過影片的 7 支從官網移除，直接打網址也打不開（GitHub 連結還在）。首頁和 4 支遊戲的連結上線後確認能開。
+- 2026-12-29：分頁「Maker」改成「遊戲作者」，裡面有四個分類（前三個內容待放，「留言區歡迎跟作者對話」顯示說明後 2 秒跳到 IG）；遊戲分類改成多人、魂系、節日、體感；點遊戲先到介紹頁（玩法、遊玩人數、分類、基礎教學），按「開始遊戲」才進遊戲，介紹頁剛出現 0.5 秒內不收點擊以免連點誤觸；手機的介紹頁會提醒怎麼把那一支遊戲加入主畫面；首頁最下面加上「優先體驗」，輸入密碼後出現「搶先體驗」分類，列出 7 支還沒完成的遊戲（連到 GitHub，7 個連結都確認能開）。官網其他部分只在本機測過，尚未上線，線上連結還沒確認。

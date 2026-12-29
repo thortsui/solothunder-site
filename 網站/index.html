@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>SoloThunder 獨雷｜遊戲、3D、Maker</title>
-<meta name="description" content="SoloThunder 獨雷的個人作品首頁：打開瀏覽器就能玩的遊戲，還有 3D 和 Maker 作品。">
+<title>SoloThunder 獨雷｜遊戲、3D、遊戲作者</title>
+<meta name="description" content="SoloThunder 獨雷的個人作品首頁：打開瀏覽器就能玩的遊戲，還有 3D 作品和遊戲作者的日常。">
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" href="assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="assets/touch-icon.png">
@@ -17,7 +17,7 @@
 <meta property="og:locale" content="zh_TW">
 <meta property="og:site_name" content="SoloThunder">
 <meta property="og:title" content="SoloThunder 獨雷">
-<meta property="og:description" content="打開瀏覽器就能玩的遊戲，還有 3D 和 Maker 作品。">
+<meta property="og:description" content="打開瀏覽器就能玩的遊戲，還有 3D 作品和遊戲作者的日常。">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="image" href="assets/decor/stone.webp">
 <link rel="stylesheet" href="css/style.css">
@@ -28,10 +28,12 @@
 document.documentElement.classList.add(matchMedia('(prefers-reduced-motion:reduce)').matches?'intro-fade':'intro')}catch(e){}})();
 </script>
 <script defer src="js/games.js"></script>
+<script defer src="js/early.js"></script>
 <script defer src="js/social.js"></script>
 <script defer src="js/effects.js"></script>
 <script defer src="js/intro.js"></script>
 <script defer src="js/carousel.js"></script>
+<script defer src="js/detail.js"></script>
 <script defer src="js/site.js"></script>
 <script defer src="js/decor.js"></script>
 </head>
@@ -52,7 +54,7 @@ document.documentElement.classList.add(matchMedia('(prefers-reduced-motion:reduc
     <nav class="tabs" aria-label="主分頁">
       <a href="#games" data-tab="games" aria-current="page">Games</a>
       <a href="#3d" data-tab="3d">3D</a>
-      <a href="#maker" data-tab="maker">Maker</a>
+      <a href="#author" data-tab="author">遊戲作者</a>
     </nav>
     <button class="find-btn" type="button" aria-label="搜尋遊戲" aria-expanded="false" aria-controls="find">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
@@ -86,11 +88,40 @@ document.documentElement.classList.add(matchMedia('(prefers-reduced-motion:reduc
         </div>
         <p class="note" role="status"></p>
         <ul class="grid"></ul>
+        <!-- 優先體驗：密碼和遊戲清單在 js/early.js -->
+        <div class="early">
+          <button class="early-btn" type="button" aria-expanded="false" aria-controls="early-form">優先體驗</button>
+          <form id="early-form" autocomplete="off" hidden>
+            <label for="early-code">請輸入三位數密碼</label>
+            <input id="early-code" type="text" inputmode="numeric" maxlength="3" autocomplete="off" data-1p-ignore data-lpignore="true" aria-describedby="early-msg">
+            <button class="obsidian" type="submit">確定</button>
+            <button class="obsidian early-no" type="button">取消</button>
+            <p id="early-msg" role="alert"></p>
+          </form>
+        </div>
       </section>
     </div>
 
+    <!-- 遊戲介紹頁 #game/<倉庫名>：內容由 js/detail.js 用 games.js 的資料產生 -->
+    <section class="detail" data-panel="game" aria-labelledby="t-game" hidden></section>
+
     <section class="soon" data-panel="3d" aria-labelledby="t3d" hidden><h2 id="t3d">3D</h2><p>內容待放</p></section>
-    <section class="soon" data-panel="maker" aria-labelledby="tmk" hidden><h2 id="tmk">Maker</h2><p>內容待放</p></section>
+    <!-- 遊戲作者：data-view 對應網址 #author/<代號>，空的是分類清單 -->
+    <div data-panel="author" hidden>
+      <section class="soon" data-view="" aria-labelledby="t-author">
+        <h2 id="t-author">遊戲作者</h2>
+        <ul class="author-list">
+          <li><a class="obsidian" href="#author/daily">作者日常</a></li>
+          <li><a class="obsidian" href="#author/feedback">作者回饋</a></li>
+          <li><a class="obsidian" href="#author/crazy">作者只是在發瘋不要理他</a></li>
+          <li><a class="obsidian" href="#author/talk">留言區歡迎跟作者對話</a></li>
+        </ul>
+      </section>
+      <section class="soon" data-view="daily" aria-labelledby="t-daily" hidden><h2 id="t-daily" tabindex="-1">作者日常</h2><p>內容待放</p><p class="soon-go"><a class="obsidian" href="#author">回到遊戲作者</a></p></section>
+      <section class="soon" data-view="feedback" aria-labelledby="t-feedback" hidden><h2 id="t-feedback" tabindex="-1">作者回饋</h2><p>內容待放</p><p class="soon-go"><a class="obsidian" href="#author">回到遊戲作者</a></p></section>
+      <section class="soon" data-view="crazy" aria-labelledby="t-crazy" hidden><h2 id="t-crazy" tabindex="-1">作者只是在發瘋不要理他</h2><p>內容待放</p><p class="soon-go"><a class="obsidian" href="#author">回到遊戲作者</a></p></section>
+      <section class="soon" data-view="talk" aria-labelledby="t-talk" hidden><h2 id="t-talk" tabindex="-1">留言區歡迎跟作者對話</h2><p class="talk-say">作者只會看 IG</p><p>2 秒後自動前往</p><p class="soon-go"><a class="slide-go talk-go">馬上去 IG</a><a class="obsidian" href="#author">回到遊戲作者</a></p></section>
+    </div>
 
     <noscript><p class="soon">請開啟 JavaScript 才能看到遊戲清單。</p></noscript>
   </main>

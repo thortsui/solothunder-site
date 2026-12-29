@@ -1,5 +1,9 @@
-/* 還沒發過影片、測試中的遊戲。不會發布到首頁。
+/* 【2026-12-29 起停用】這些遊戲改放在 網站/js/early.js（搶先體驗），以那邊為準，這裡只是舊備份，不要再改。
+   還沒發過影片、測試中的遊戲。不會發布到首頁。
    發片後：把那一段貼到 網站/js/games.js 的 GAMES，封面從 待上架/covers/ 搬到 網站/assets/covers/。
+   分類 2026-12-29 改成：多人 party、魂系 soul、節日 festival、體感 camera；「動作 action」已移除。
+   下面各支還是舊分類，上架時要重新選。
+   上架時也要補介紹頁的欄位：play、players、guide、phone、pc（名稱不同時加 homeName），說明在 網站/js/games.js 開頭；內容要照遊戲線上版寫。
    棋類學習分類要再加回 CATEGORIES：{id:'brain',name:'棋類學習'} */
   {name:'萬物皆魔杖',url:HERE+'Every-Thing-Is-Magic-Wand/',
    cover:ART+'magic-wand.webp',wide:ART+'magic-wand-wide.webp',tall:ART+'magic-wand-tall.webp',
