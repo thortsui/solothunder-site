@@ -28,24 +28,34 @@ async function listRepos() {
   if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   const all = [];
   for (let page = 1; ; page++) {
-    const r = await fetch(`https://api.github.com/users/${OWNER}/repos?type=owner&per_page=100&page=${page}`, {headers});
-    if (!r.ok) throw new Error(`讀不到倉庫清單：HTTP ${r.status}`);
+    let r;
+    for (let i = 0; i < 4; i++) {
+      r = await fetch(`https://api.github.com/users/${OWNER}/repos?type=owner&per_page=100&page=${page}`, {headers}).catch(e => ({ok: false, status: e.message}));
+      if (r.ok) break;
+      await new Promise(ok => setTimeout(ok, 3000));
+    }
+    if (!r.ok) {   // Cloudflare 的機器和別人共用網路，GitHub 有時會拒絕；改用線上現有的清單，已上線的遊戲照樣能更新
+      const live = JSON.parse(await liveState() || '{}').games;
+      if (!live) throw new Error(`讀不到倉庫清單：${r.status}`);
+      console.log(`GitHub 清單暫時讀不到（${r.status}），先更新已上線的遊戲；新倉庫等下一次`);
+      return Object.keys(live).filter(n => !STAY.has(n)).map(name => ({name, url: `https://github.com/${OWNER}/${name}.git`}));
+    }
     const list = await r.json();
     all.push(...list);
     if (list.length < 100) break;
   }
   const only = process.env.ONLY?.split(',');
   return all.filter(r => !r.private && r.has_pages && r.name !== SITE_REPO && !STAY.has(r.name) && (!only || only.includes(r.name)))
-    .map(r => ({name: r.name, main: r.default_branch, url: r.clone_url}));
+    .map(r => ({name: r.name, url: r.clone_url}));
 }
 
 // 需要先建置的專案（例如單字魂）會把成品放在 gh-pages，有就用它；沒有就用 main
 async function resolve(repo) {
-  const {stdout} = await git(['ls-remote', '--heads', repo.url, 'gh-pages', repo.main]);
-  const heads = Object.fromEntries(stdout.trim().split('\n').filter(Boolean).map(l => {const [sha, ref] = l.split('\t'); return [ref.replace('refs/heads/', ''), sha]}));
-  const branch = heads['gh-pages'] ? 'gh-pages' : repo.main;
-  if (!heads[branch]) throw new Error(`${repo.name} 找不到分支 ${branch}`);
-  return {...repo, branch, sha: heads[branch]};
+  const {stdout} = await git(['ls-remote', '--symref', repo.url, 'HEAD', 'refs/heads/gh-pages']);
+  const main = stdout.match(/^ref: refs\/heads\/(\S+)\tHEAD$/m)?.[1], sha = ref => stdout.match(new RegExp(`^([0-9a-f]{40})\\t${ref}$`, 'm'))?.[1];
+  const pages = sha('refs/heads/gh-pages'), branch = pages ? 'gh-pages' : main;
+  if (!branch || !(pages || sha('HEAD'))) throw new Error(`${repo.name} 找不到可以發布的分支`);
+  return {...repo, branch, sha: pages || sha('HEAD')};
 }
 
 async function liveState() {
@@ -92,7 +102,8 @@ async function pool(items, n, fn) {
 
 const repos = (await pool(await listRepos(), 6, resolve)).sort((a, b) => a.name.localeCompare(b.name));
 if (!repos.length) throw new Error('一個倉庫都沒找到，先不更新，避免把線上的遊戲清掉');
-const siteSha = (await git(['log', '-1', '--format=%H', '--', '網站', '同步'], root)).stdout.trim();
+// 用內容算，不管在哪台機器、抓多少歷史紀錄，結果都一樣
+const siteSha = (await git(['rev-parse', 'HEAD:網站', 'HEAD:同步', 'HEAD:wrangler.jsonc'], root)).stdout.trim().split('\n').map(s => s.slice(0, 12)).join('-');
 const state = JSON.stringify({site: siteSha, games: Object.fromEntries(repos.map(r => [r.name, r.sha]))}, null, 1);
 if (!process.env.FORCE && await liveState() === state) {
   console.log('沒有變動，不用更新');
