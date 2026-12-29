@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: '7,17,27,37,47,57 * * * *'
   workflow_dispatch:
+    inputs:
+      force:
+        description: 沒有變動也重新發布（換金鑰後測試用）
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -33,6 +38,7 @@ jobs:
         run: node 同步/sync.mjs dist
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force && '1' || '' }}
           STATE_URLS: https://solothunder.com/sync-state.json
       - if: steps.build.outputs.changed == 'true'
         run: npx --yes wrangler@4.177.0 deploy --config 同步/wrangler.jsonc
