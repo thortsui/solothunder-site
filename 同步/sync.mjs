@@ -1,5 +1,6 @@
 // 把首頁和所有「公開、有開 GitHub Pages」的倉庫合成一個資料夾，給 wrangler 上傳到 Cloudflare。
 // 新倉庫只要公開並開了 Pages，下一次同步就會自動收進來，不用改這個檔。
+// stay-on-github.json 裡的倉庫（已經發過影片、連結在外面流傳的遊戲）不搬，維持原本的 github.io 網址。
 // 用法：node 同步/sync.mjs <輸出資料夾>
 //   ONLY=repo1,repo2  只處理指定倉庫（本機測試用）
 //   FORCE=1           沒有變動也照樣重做
@@ -15,6 +16,7 @@ const STATE_URLS = (process.env.STATE_URLS || 'https://solothunder.com/sync-stat
 const MAX_FILE = 25 * 1024 * 1024, MAX_FILES = 19500;   // Cloudflare 免費版：單檔 25 MiB、總數 20,000
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.resolve(process.argv[2] || 'dist');
+const STAY = new Set(JSON.parse(await fs.readFile(path.join(root, '同步', 'stay-on-github.json'), 'utf8')));
 const git = (args, cwd) => run('git', args, {cwd, maxBuffer: 1 << 26, env: {...process.env, GIT_LFS_SKIP_SMUDGE: '1', GIT_TERMINAL_PROMPT: '0'}});
 
 async function output(changed) {
@@ -33,7 +35,7 @@ async function listRepos() {
     if (list.length < 100) break;
   }
   const only = process.env.ONLY?.split(',');
-  return all.filter(r => !r.private && r.has_pages && r.name !== SITE_REPO && (!only || only.includes(r.name)))
+  return all.filter(r => !r.private && r.has_pages && r.name !== SITE_REPO && !STAY.has(r.name) && (!only || only.includes(r.name)))
     .map(r => ({name: r.name, main: r.default_branch, url: r.clone_url}));
 }
 
