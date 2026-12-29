@@ -3,6 +3,7 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
-  // 正式切換網域時再加上 routes（solothunder.com、www.solothunder.com）
+  // DNS 的橘雲打開後，這條路由就會接手；關掉橘雲就回到 GitHub Pages
+  "routes": [{"pattern": "solothunder.com/*", "zone_name": "solothunder.com"}],
   "assets": {"directory": "../dist", "html_handling": "auto-trailing-slash", "not_found_handling": "none"}
 }
