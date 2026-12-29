@@ -1,6 +1,6 @@
 // 把首頁和所有「公開、有開 GitHub Pages」的倉庫合成一個資料夾，給 wrangler 上傳到 Cloudflare。
 // 新倉庫只要公開並開了 Pages，下一次同步就會自動收進來，不用改這個檔。
-// stay-on-github.json 裡的倉庫（已經發過影片、連結在外面流傳的遊戲）不搬，維持原本的 github.io 網址。
+// stay-on-github.json 裡的倉庫不搬，維持原本的 github.io 網址（目前沒有）。
 // 用法：node 同步/sync.mjs <輸出資料夾>
 //   ONLY=repo1,repo2  只處理指定倉庫（本機測試用）
 //   FORCE=1           沒有變動也照樣重做
@@ -68,6 +68,22 @@ async function clean(dir, rel = '') {
   return [count, big];
 }
 
+// 加入主畫面用：同一個網域的每支遊戲都要有自己的 id，不然手機會把它們當成同一個 App。
+// 寫成 "./" 的 id 會被算成網域首頁，所以一律改成 /<倉庫名>/。只改發布的這一份，不動遊戲專案。
+async function fixAppId(dir, name) {
+  const html = await fs.readFile(path.join(dir, 'index.html'), 'utf8').catch(() => '');
+  const href = html.match(/<link[^>]*rel=["']?manifest[^>]*>/i)?.[0].match(/href=["']?([^"'\s>]+)/i)?.[1];
+  if (!href) return '沒有 manifest，加入主畫面時只會是一般捷徑';
+  const file = path.resolve(dir, href.split(/[?#]/)[0]);
+  if (/^[a-z]+:|^\//i.test(href) || !file.startsWith(dir + path.sep)) return `manifest 不在遊戲資料夾裡（${href}），沒有處理`;
+  try {
+    const m = JSON.parse((await fs.readFile(file, 'utf8')).replace(/^\uFEFF/, ''));
+    m.id = `/${name}/`;
+    await fs.writeFile(file, JSON.stringify(m, null, 2));
+    return '';
+  } catch (e) {return `manifest 讀不懂（${e.message}），沒有處理`}
+}
+
 async function pool(items, n, fn) {
   const queue = [...items], results = [];
   await Promise.all(Array.from({length: n}, async () => {while (queue.length) results.push(await fn(queue.shift()))}));
@@ -97,14 +113,14 @@ const done = await pool(repos, 4, async r => {
   await git(['clone', '--quiet', '--depth', '1', '--branch', r.branch, r.url, dir]);
   const sha = (await git(['rev-parse', 'HEAD'], dir)).stdout.trim();
   const [n, big] = await clean(dir);
-  return {...r, sha, n, big, dir};
+  return {...r, sha, n, big, dir, note: await fixAppId(dir, r.name)};
 });
 // 總數超過上限時，先拿掉檔案最多的倉庫；worker.js 會改從 GitHub 讀，遊戲照樣能開
 done.sort((a, b) => a.n - b.n);
 for (const r of done) {
   const skip = total + r.n > MAX_FILES;
   if (skip) await fs.rm(r.dir, {recursive: true, force: true}); else total += r.n;
-  console.log(`${r.name}（${r.branch} ${r.sha.slice(0, 7)}）${r.n} 個檔案${skip ? '，超過總數上限，改從 GitHub 讀' : ''}${r.big.length ? `；超過 25 MiB 改從 GitHub 讀：${r.big.join('、')}` : ''}`);
+  console.log(`${r.name}（${r.branch} ${r.sha.slice(0, 7)}）${r.n} 個檔案${skip ? '，超過總數上限，改從 GitHub 讀' : ''}${r.big.length ? `；超過 25 MiB 改從 GitHub 讀：${r.big.join('、')}` : ''}${r.note ? `；${r.note}` : ''}`);
 }
 await fs.writeFile(path.join(out, 'sync-state.json'), JSON.stringify({site: siteSha, games: Object.fromEntries(done.sort((a, b) => a.name.localeCompare(b.name)).map(r => [r.name, r.sha]))}, null, 1));
 console.log(`共 ${total + 1} 個檔案`);
