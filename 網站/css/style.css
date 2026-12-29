@@ -33,12 +33,9 @@ main:focus{outline:0}
 .logo img{height:60px;width:auto}
 .logo img+img{height:48px}
 .tabs{display:flex;align-self:flex-end;margin:0 24px 2px 26px;gap:2px}
-.tabs a{position:relative;isolation:isolate;display:grid;place-items:center;width:132px;height:68px;white-space:nowrap;padding-top:4px;font-weight:900;font-size:21px;color:#e6e0d4;text-shadow:0 0 5px #000,0 0 5px #000,0 2px 3px #000;background:var(--slab) center/100% 100% no-repeat}
+.tabs a{display:grid;place-items:center;width:132px;height:68px;white-space:nowrap;padding-top:4px;font-weight:900;font-size:21px;color:#e6e0d4;text-shadow:0 0 5px #000,0 0 5px #000,0 2px 3px #000;background:var(--slab) center/100% 100% no-repeat}
 .tabs a:hover{color:#fff;filter:brightness(1.35)}
-.tabs a[aria-current]{color:var(--ink);text-shadow:var(--ink-glow);background-image:var(--slab-on);filter:drop-shadow(0 0 7px #ff9a1f99)}
-/* 選中的分頁：金框裡面是金礦石 */
-.tabs a[aria-current]::before{content:"";position:absolute;inset:0;z-index:-1;clip-path:polygon(9% 17%,21% 12%,47% 14%,70% 11%,90% 15%,95% 28%,94% 71%,88% 81%,68% 83%,52% 87%,30% 82%,10% 82%,5% 70%,6% 30%);background:var(--calm-ore),var(--ore) -30px -14px/256px #c8922a}
-.tabs a:active{filter:brightness(.8)}
+.tabs a[aria-current]{color:var(--gold);background-image:var(--slab-on);filter:drop-shadow(0 0 7px #ff9a1f99)}
 .tabs a:focus-visible{outline-offset:-3px}
 .find{display:flex;align-items:center;gap:10px;height:46px;width:300px;min-width:0;margin-left:auto;padding:0 14px;border-radius:8px;background:#0b0b0be8;box-shadow:inset 0 3px 8px #000,0 1px 0 #ffffff2e}
 .find svg{width:20px}
@@ -51,7 +48,8 @@ main:focus{outline:0}
 .social svg{width:27px;height:27px;stroke-width:2.3;filter:drop-shadow(0 0 3px #000) drop-shadow(0 1px 2px #000)}
 
 /* ---- 按鈕材質 ----
-   兩種：金礦石（.slide-go 看介紹、.play-btn 開始遊戲、選中的分類）和黑曜石（其他）。
+   （頂部分頁和分類用石板圖，不在這裡）
+   兩種：金礦石（.slide-go 看介紹、.play-btn 開始遊戲）和黑曜石（其他）。
    三層：按鈕底色＝最外圈的深色崩口；::before＝敲出來的斜邊；::after＝表面。兩層用同一塊紋理、同一個位置，紋路才接得起來。
    外形的崩口只畫在斜邊和表面，按鈕本身的裁切（可以點的範圍）維持斷角長方形。
    深色字配金礦、白字配黑曜石，--calm-* 在字的後面把紋理壓平，字才清楚 */
@@ -60,40 +58,48 @@ main:focus{outline:0}
   --calm-ore:radial-gradient(58% 62% at 50% 50%,#f4c857b8 30%,#f0c04e00),linear-gradient(#fff3c040,#fff0 40%,#5a340030);
   --calm-glass:radial-gradient(60% 62% at 50% 50%,#07090cdb 40%,#07090c00);
 }
-:is(.cats button,.obsidian,.early-btn,.slide-go,.play-btn,.social a,.find-btn,.hero-bar){--cut:polygon(var(--c,10px) 0,100% 0,100% calc(100% - var(--c,10px)),calc(100% - var(--c,10px)) 100%,0 100%,0 var(--c,10px));
+:is(.obsidian,.early-btn,.slide-go,.play-btn,.social a,.find-btn,.hero-bar){--cut:polygon(var(--c,10px) 0,100% 0,100% calc(100% - var(--c,10px)),calc(100% - var(--c,10px)) 100%,0 100%,0 var(--c,10px));
   --tex:var(--glass) var(--at,-20px -8px)/256px #0b0d11;
   --bevel:linear-gradient(168deg,#dfe6f0a6,#77828f40 22%,#08090b80 48%,#000b 76%,#6b768566);--face:linear-gradient(112deg,#0000 10%,#dbe6f53d 19%,#dbe6f512 31%,#0000 31.5%),var(--calm-glass)}
-:is(.cats button,.obsidian,.early-btn,.slide-go,.play-btn){position:relative;isolation:isolate;clip-path:var(--cut);color:#eef1f4;text-shadow:0 0 3px #000,0 0 5px #000,0 1px 2px #000;background:#040506}
-:is(.cats button,.obsidian,.early-btn,.slide-go,.play-btn,.social a,.find-btn,.hero-bar)::before,:is(.cats button,.obsidian,.early-btn,.slide-go,.play-btn,.social a,.find-btn,.hero-bar)::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
-:is(.cats button,.obsidian,.early-btn,.slide-go,.play-btn,.social a,.find-btn,.hero-bar)::before{background:var(--bevel),var(--tex);
+:is(.obsidian,.early-btn,.slide-go,.play-btn){position:relative;isolation:isolate;clip-path:var(--cut);color:#eef1f4;text-shadow:0 0 3px #000,0 0 5px #000,0 1px 2px #000;background:#040506}
+:is(.obsidian,.early-btn,.slide-go,.play-btn,.social a,.find-btn,.hero-bar)::before,:is(.obsidian,.early-btn,.slide-go,.play-btn,.social a,.find-btn,.hero-bar)::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+:is(.obsidian,.early-btn,.slide-go,.play-btn,.social a,.find-btn,.hero-bar)::before{background:var(--bevel),var(--tex);
   clip-path:polygon(calc(var(--c,10px) + .5px) .5px,30% 0,33% 1.5px,38% .5px,70% 0,73% 1.5px,76% 0,100% .5px,calc(100% - .5px) 36%,calc(100% - 2px) 45%,100% 54%,calc(100% - .5px) calc(100% - var(--c,10px)),calc(100% - var(--c,10px)) calc(100% - .5px),64% 100%,60% calc(100% - 2px),55% 100%,24% calc(100% - .5px),21% calc(100% - 2px),18% 100%,.5px 100%,0 66%,1.5px 58%,0 50%,.5px calc(var(--c,10px) + .5px))}
-:is(.cats button,.obsidian,.early-btn,.slide-go,.play-btn,.social a,.find-btn,.hero-bar)::after{background:var(--glint,none),var(--face),var(--tex);
+:is(.obsidian,.early-btn,.slide-go,.play-btn,.social a,.find-btn,.hero-bar)::after{background:var(--face),var(--tex);
   clip-path:polygon(calc(var(--c,10px) + 2px) 3px,27% 2.5px,33% 5px,40% 3px,67% 2.5px,73% 4.5px,79% 2.5px,calc(100% - 3px) 3px,calc(100% - 2.5px) 32%,calc(100% - 5px) 46%,calc(100% - 3px) 60%,calc(100% - 3.5px) calc(100% - var(--c,10px) - 2px),calc(100% - var(--c,10px) - 2px) calc(100% - 4px),67% calc(100% - 3px),60% calc(100% - 6px),52% calc(100% - 3.5px),27% calc(100% - 3px),21% calc(100% - 5.5px),15% calc(100% - 3px),3px calc(100% - 3.5px),2.5px 70%,4.5px 58%,2.5px 46%,3px calc(var(--c,10px) + 2px))}
 /* 每顆切在礦石的不同位置，才不會長得一模一樣 */
-:is(.cats button,.author-list li,.social li):nth-child(2n){--at:-118px -44px}
-:is(.cats button,.author-list li,.social li):nth-child(3n){--at:-196px -20px}
-:is(.cats button,.author-list li):nth-child(4n){--at:-66px -58px}
-:is(.cats button,.author-list li):nth-child(5n){--at:-150px -4px}
+:is(.author-list li,.social li):nth-child(2n){--at:-118px -44px}
+:is(.author-list li,.social li):nth-child(3n){--at:-196px -20px}
+:is(.author-list li):nth-child(4n){--at:-66px -58px}
+:is(.author-list li):nth-child(5n){--at:-150px -4px}
 .slide-go{--at:-84px -30px}.play-btn{--at:-10px -22px}.find-btn{--at:-170px -30px}
-/* 金礦石 */
-:is(.slide-go,.play-btn,.cats [aria-pressed=true]){--tex:var(--ore) var(--at,-20px -8px)/256px #cf992e;--face:var(--calm-ore);
+/* 金礦石（:root 是為了蓋過上面共用的設定） */
+:root :is(.slide-go,.play-btn){--tex:var(--ore) var(--at,-20px -8px)/256px #cf992e;--face:var(--calm-ore);
   --bevel:linear-gradient(172deg,#fffbe0d9,#ffe79a80 26%,#a8691500 48%,#4a270099 78%,#2a1400b3);color:var(--ink);text-shadow:var(--ink-glow);background:#1c0f02}
 /* 滑過：黑曜石的斜邊透出金色，金礦石變亮。手機沒有滑過，不然點完會一直亮著 */
 @media(hover:hover){
-  :is(.cats button,.obsidian,.early-btn,.social a,.find-btn):not([aria-pressed=true]):hover{color:#fff;--bevel:linear-gradient(168deg,#fff0b8,#ffc34dd9 30%,#a86a1599 56%,#ffb93cb3)}
+  :is(.obsidian,.early-btn,.social a,.find-btn):not([aria-pressed=true]):hover{color:#fff;--bevel:linear-gradient(168deg,#fff0b8,#ffc34dd9 30%,#a86a1599 56%,#ffb93cb3)}
   .top .social a:hover,.top button.find-btn:hover{color:var(--gold)}
-  :is(.slide-go,.play-btn,.cats [aria-pressed=true]):hover,.slide:hover .slide-go{filter:brightness(1.1)}
+  :root :is(.slide-go,.play-btn):hover,.slide:hover .slide-go{filter:brightness(1.1)}
 }
 /* 按下：光從下面來，看起來陷進去 */
-:is(.cats button,.obsidian,.early-btn,.social a,.find-btn):not([aria-pressed=true]):active{--bevel:linear-gradient(#000c,#0009 40%,#ffc34d99 80%,#ffe08a);filter:brightness(.85)}
-:is(.slide-go,.play-btn,.cats [aria-pressed=true]):active,.slide:active .slide-go{--bevel:linear-gradient(#2a1400cc,#4a270080 40%,#ffe79a80 78%,#fffbe0);filter:brightness(.9)}
+:is(.obsidian,.early-btn,.social a,.find-btn):not([aria-pressed=true]):active{--bevel:linear-gradient(#000c,#0009 40%,#ffc34d99 80%,#ffe08a);filter:brightness(.85)}
+:root :is(.slide-go,.play-btn):active,.slide:active .slide-go{--bevel:linear-gradient(#2a1400cc,#4a270080 40%,#ffe79a80 78%,#fffbe0);filter:brightness(.9)}
 /* 鍵盤焦點畫在按鈕裡面，不會被裁掉；內外各一圈，深淺底都看得到 */
-:is(.cats button,.obsidian,.early-btn):focus-visible{outline:3px solid #fff;outline-offset:-6px}
-:is(.play-btn,.talk-go,.cats [aria-pressed=true]):focus-visible{outline:3px solid #000;outline-offset:-6px}
-/* 金色按鈕掃過一道高光（site.js 加上 .shine，只掃一次） */
-.cats .shine{--glint:linear-gradient(108deg,#fff0 20%,#fffef0e6 50%,#fff0 80%) no-repeat -80px 0/64px 100%}
-.cats .shine::after{animation:shine .75s ease-in-out}
-@keyframes shine{to{background-position:calc(var(--w,160px) + 20px) 0,0 0,0 0,var(--at,-20px -8px)}}
+:is(.obsidian,.early-btn):focus-visible{outline:3px solid #fff;outline-offset:-6px}
+:is(.play-btn,.talk-go):focus-visible{outline:3px solid #000;outline-offset:-6px}
+/* 分類：和頂部分頁同一塊石板，選中的金邊比較淡。::before＝石板，::after＝金框（蓋在石板上，用透明度調淡） */
+.cats button{position:relative;isolation:isolate;color:#e6e0d4;text-shadow:0 0 5px #000,0 0 5px #000,0 2px 3px #000}
+.cats button::before,.cats button::after{content:"";position:absolute;inset:-2px;z-index:-1;pointer-events:none;background:var(--slab) center/100% 100% no-repeat}
+.cats button::after{background-image:var(--slab-on);opacity:0}
+.cats [aria-pressed=true]{color:var(--gold)}
+.cats [aria-pressed=true]::after{opacity:.5}
+@media(hover:hover){.cats button:hover{filter:brightness(1.3)}}
+.cats button:active{filter:brightness(.8)}
+.cats button:focus-visible{outline:3px solid #fff;outline-offset:-4px}
+/* 點選時金框亮一下再變淡（site.js 加上 .shine，只跑一次） */
+.cats .shine::after{animation:shine .6s ease-out}
+@keyframes shine{from{opacity:1}}
 /* 小圖示：四周留 1px，擠在一起時才分得開 */
 .social a,.find-btn{--c:7px;background:#030405;position:relative;isolation:isolate}
 .find-btn{border-radius:8px}.early .early-btn{border-radius:8px;clip-path:none;--c:8px}
@@ -145,7 +151,7 @@ main:focus{outline:0}
 .numbers{position:relative;z-index:1;margin-bottom:14px;text-shadow:0 0 6px #000,0 1px 3px #000}
 .plays{margin:-8px 0 16px}
 /* 節日標籤 */
-.season{padding:2px 12px;background:#0b0b0bd9;color:var(--gold);font-size:14px;font-weight:700;line-height:1.5;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.season{padding:2px 12px;background:linear-gradient(112deg,#0000 12%,#dbe6f566 20%,#dbe6f51f 33%,#0000 33.5%),radial-gradient(56% 70% at 50% 50%,#07090cb3 40%,#07090c00),var(--glass) -20px -60px/200px #0b0d11;box-shadow:inset 0 1px #dfe6f0a6,inset 1px 0 #aab4c166,inset 0 -1px #6b7685a6,inset -1px 0 #6b768566;color:var(--gold);text-shadow:0 0 3px #000,0 1px 2px #000;font-size:14px;font-weight:700;line-height:1.5;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
 .card .season{position:absolute;left:10px;top:10px}
 .slide .season{display:table;margin-bottom:8px;font-size:16px}
 
@@ -285,4 +291,4 @@ li.zap .card{filter:brightness(1.15)}
   .slide-name{font-size:24px}.slide .season{display:none}.slide-go{margin:0;padding:7px 18px;font-size:16px;flex:none}
   .arrow{top:42%}
 }
-@media(prefers-reduced-motion:reduce){.cats .shine{--glint:none}.cats .shine::after{animation:none}*{transition-duration:.01ms!important}.hero.fade .slide{transition:opacity .4s,visibility .4s!important}}
+@media(prefers-reduced-motion:reduce){.cats .shine::after{animation:none}*{transition-duration:.01ms!important}.hero.fade .slide{transition:opacity .4s,visibility .4s!important}}
