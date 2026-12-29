@@ -13,6 +13,7 @@ const card=(g,i)=>{
   else{el.classList.add('blank');el.style.setProperty('--l',SHADES[i%SHADES.length]+'%')}
   if(g.name){const b=document.createElement('b');b.textContent=g.name;el.append(b)}
   else if(!g.cover)el.insertAdjacentHTML('beforeend','<span class="blank-name"></span><span class="sr">遊戲待放</span>');
+  if(g.season)el.append(seasonTag(g));
   li.append(el);grid.append(li);
   return{li,name:g.name,text:norm(g.name+(g.keywords||'')),early:!!g.early,cats:[].concat(g.category||'')};
 },cards=GAMES.map(card);
@@ -45,7 +46,7 @@ try{if(sessionStorage.getItem('st-early'))unlock()}catch(e){}
 function update(){
   const q=norm(input.value),named=cards.some(c=>c.name),searching=!!q&&named;let n=0;
   for(const c of cards){const ok=(cat==='all'?!c.early:c.cats.includes(cat))&&(!searching||(c.name&&c.text.includes(q)));c.li.hidden=!ok;if(ok)n++}
-  hero.hidden=searching||!GAMES.some(g=>g.carousel);
+  hero.hidden=searching||!HERO.length;
   title.textContent=searching?'搜尋結果':'全部遊戲';
   const msg=q&&!named?'遊戲名稱還沒放上來，放好後就能搜尋。':searching?(n?`找到 ${n} 款`:`沒有符合「${input.value.trim()}」的遊戲`):n?'':'這個分類還沒有遊戲';
   note.textContent=msg;note.classList.toggle('on',!!msg);

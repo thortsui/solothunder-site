@@ -4,7 +4,7 @@
 const STAY=6000,DURATION=1.1;
 const{flash,prog,jag,part,glow,trace,rim,fit,makeDebris,drawDebris,reduced}=FX;
 const hero=document.querySelector('.hero'),box=hero.querySelector('.slides'),fx=hero.querySelector('.hero-fx'),dots=hero.querySelector('.dots'),pause=hero.querySelector('.pause');
-const list=GAMES.filter(g=>g.carousel).slice(0,5),SHADES=[36,56,24,46,66];
+const list=HERO,SHADES=[36,56,24,46,66];
 if(!list.length){hero.hidden=true;return}
 
 /* 封面用到才下載：loads[i]＝還沒開始下載，ready[i]＝正在下載。先載第一張，之後每次只多載下一張 */
@@ -19,9 +19,10 @@ const slides=list.map((g,i)=>{
   const info=document.createElement('span');info.className='slide-info';
   if(g.name){const n=document.createElement('span');n.className='slide-name';n.textContent=g.name;info.append(n)}
   else if(!wide)info.innerHTML='<span class="blank-name"></span><span class="sr">遊戲待放</span>';
+  if(g.season)info.prepend(seasonTag(g));
   if(live){const b=document.createElement('span');b.className='slide-go';b.textContent='看介紹';info.append(b)}
   el.append(info);el.setAttribute('aria-roledescription','投影片');if(!live)el.setAttribute('role','group');
-  el.setAttribute('aria-label',`${i+1}／${list.length} ${g.name||(live?'遊戲':'遊戲待放')}`);el.draggable=false;
+  el.setAttribute('aria-label',`${i+1}／${list.length} ${g.name||(live?'遊戲':'遊戲待放')}${g.season?`（${g.season}）`:''}`);el.draggable=false;
   box.append(el);
   const d=document.createElement('button');d.type='button';d.setAttribute('aria-label',`第 ${i+1} 支`);d.onclick=()=>go(i,i<now?-1:1,true);dots.append(d);
   return el;

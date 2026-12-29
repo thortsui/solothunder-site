@@ -75,6 +75,20 @@ async function fixAppId(dir, name) {
   } catch (e) {return `manifest 讀不懂（${e.message}），沒有處理`}
 }
 
+// 開啟次數和在線人數：在入口網頁加一行報到程式（網站/js/stats.js）。只改發布的這一份，不動遊戲專案。
+// 用 latin1 讀寫，不管網頁是什麼編碼，其他內容一個位元組都不會變。
+async function addStats(dir, name) {
+  const file = path.join(dir, 'index.html');
+  try {
+    const html = await fs.readFile(file, 'latin1');
+    if (html.includes('src="/js/stats.js"')) return '';
+    const at = html.search(/<\/head\s*>/i);
+    if (at < 0) return '入口網頁沒有 </head>，不會有開啟次數';
+    await fs.writeFile(file, `${html.slice(0, at)}<script async src="/js/stats.js" data-game="${name}"></script>\n${html.slice(at)}`, 'latin1');
+    return '';
+  } catch (e) {return `開啟次數沒加上（${e.message}）`}
+}
+
 async function pool(items, n, fn) {
   const queue = [...items], results = [];
   await Promise.all(Array.from({length: n}, async () => {while (queue.length) results.push(await fn(queue.shift()))}));
@@ -105,7 +119,7 @@ const done = await pool(repos, 4, async r => {
   await git(['clone', '--quiet', '--depth', '1', '--branch', r.branch, r.url, dir]);
   const sha = (await git(['rev-parse', 'HEAD'], dir)).stdout.trim();
   const [n, big] = await clean(dir);
-  return {...r, sha, n, big, dir, note: await fixAppId(dir, r.name)};
+  return {...r, sha, n, big, dir, note: [await fixAppId(dir, r.name), await addStats(dir, r.name)].filter(Boolean).join('；')};
 });
 // 總數超過上限時，先拿掉檔案最多的倉庫；worker.js 會改從 GitHub 讀，遊戲照樣能開
 done.sort((a, b) => a.n - b.n);

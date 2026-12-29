@@ -29,13 +29,16 @@ document.documentElement.classList.add(matchMedia('(prefers-reduced-motion:reduc
 </script>
 <script defer src="js/games.js"></script>
 <script defer src="js/early.js"></script>
+<script defer src="js/festivals.js"></script>
 <script defer src="js/social.js"></script>
 <script defer src="js/effects.js"></script>
 <script defer src="js/intro.js"></script>
 <script defer src="js/carousel.js"></script>
+<script defer src="js/stats-show.js"></script>
 <script defer src="js/detail.js"></script>
 <script defer src="js/site.js"></script>
 <script defer src="js/decor.js"></script>
+<script defer src="js/stats.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到主要內容</a>
@@ -82,6 +85,8 @@ document.documentElement.classList.add(matchMedia('(prefers-reduced-motion:reduc
       </section>
 
       <section class="wall" aria-labelledby="wall-title">
+        <!-- 開啟次數和在線人數：js/stats-show.js -->
+        <p class="numbers"></p>
         <div class="wall-head">
           <h2 id="wall-title">全部遊戲</h2>
           <div class="cats" role="group" aria-label="遊戲分類"></div>

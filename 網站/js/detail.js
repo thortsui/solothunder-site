@@ -27,13 +27,15 @@ window.renderGame=g=>{
   if(g.play)facts.append(block('玩法',make('p','',g.play)));
   if(g.players)facts.append(block('遊玩人數',make('p','',g.players)));
   if(kinds.length)facts.append(block('分類',make('ul','tags',...kinds)));
+  /* 開啟次數和正在玩的人數，由 stats-show.js 填；搶先體驗的遊戲不在官網上，沒有統計 */
+  const plays=g.early?[]:[make('p','plays')];if(plays[0])plays[0].dataset.game=slugOf(g);
   const kids=[back],src=g.wide||g.cover;
   if(src){const m=new Image,s=make('source');m.alt='';s.media='(max-width:600px)';s.srcset=g.cover||src;m.src=src;kids.push(make('picture','detail-pic',s,m))}
-  kids.push(make('div','detail-main',h,...g.early?[make('p','testing','尚未完成，測試中')]:[],start,facts));
+  kids.push(make('div','detail-main',h,...g.early?[make('p','testing','尚未完成，測試中')]:[],start,...plays,facts));
   const dev=[['手機',g.phone],['電腦',g.pc]].filter(x=>x[1]).map(([n,t])=>make('p','',make('b','',n),t)),how=make('div','how');
   if((g.guide||[]).length||dev.length)how.append(block('基礎教學',...(g.guide||[]).length?[make('ol','',...g.guide.map(t=>make('li','',t)))]:[]));
   if(dev.length)how.append(make('div','how-dev',...dev));
   how.append(...homeTip(g));if(how.childNodes.length)kids.push(how);
-  panel.replaceChildren(...kids);
+  panel.replaceChildren(...kids);paintStats();
 };
 })();

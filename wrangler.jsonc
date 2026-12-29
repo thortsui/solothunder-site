@@ -6,5 +6,8 @@
   "preview_urls": false,
   // DNS 的橘雲打開後，這條路由就會接手；關掉橘雲就回到 GitHub Pages
   "routes": [{"pattern": "solothunder.com/*", "zone_name": "solothunder.com"}],
-  "assets": {"directory": "dist", "html_handling": "auto-trailing-slash", "not_found_handling": "none"}
+  "assets": {"directory": "dist", "html_handling": "auto-trailing-slash", "not_found_handling": "none"},
+  // 開啟次數和在線人數（同步/stats.js）。class_name 和 migrations 上線後不能直接拿掉，不然會發布失敗；要停用看 README
+  "durable_objects": {"bindings": [{"name": "STATS", "class_name": "Stats"}]},
+  "migrations": [{"tag": "v1", "new_sqlite_classes": ["Stats"]}]
 }

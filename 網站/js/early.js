@@ -18,6 +18,7 @@ window.EARLY=[
    keywords:'魔杖 魔法 咒語 every thing everything is magic wand spell'},
   {name:'羊年年獸大戰',url:GIT+'Sheep-New-Year-game/',
    cover:ART+'sheep-new-year.webp',wide:ART+'sheep-new-year-wide.webp',tall:ART+'sheep-new-year-tall.webp',
+   festival:'lunar-new-year', // 搬到 games.js 後，農曆新年前後 7 天會自動排到最前面
    keywords:'年獸 羊年 過年 新年 鞭炮 沖天炮 sheep new year game nian'},
   {name:'單腳跳過街',url:GIT+'One-foot-hup/',
    cover:ART+'one-foot-hop.webp',

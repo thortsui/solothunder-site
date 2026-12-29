@@ -8,6 +8,7 @@
    category  分類代號，對應下面 CATEGORIES 的 id；可以寫多個：['party','camera']
    keywords  搜尋別名，用空白隔開
    carousel  true＝放進最上面的輪播（取前 5 個）
+   festival  節日代號（在 festivals.js），例如 'christmas'；節日前後 7 天自動排到最前面。和分類的「節日」是兩回事
 
    下面是介紹頁（#game/<倉庫名>）的內容，沒填的不會顯示。人數和操作要照遊戲線上版寫，不要猜：
    play      玩法，1～2 句
@@ -47,7 +48,7 @@ window.GAMES=[
    pc:'WASD 走路，按住滑鼠拖曳轉視角，E 互動，按住 F 再放開就丟出去。'},
   {name:'移動聖誕樹',url:HERE+'Chistmax-tree-dash/',
    cover:ART+'christmas-tree.webp',wide:ART+'christmas-tree-wide.webp',tall:ART+'christmas-tree-tall.webp',
-   category:['festival'],carousel:true,
+   category:['festival'],carousel:true,festival:'christmas',
    keywords:'聖誕節 耶誕樹 聖誕老人 christmas chistmax christmax xmas tree dash',
    players:'1 人',
    play:'你是一棵會跑的聖誕樹，在客廳裡躲開聖誕老人、雪人、小精靈和馴鹿雪橇，看你能撐多久。',
