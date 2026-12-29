@@ -13,7 +13,7 @@ solothunder.com 的首頁，分頁有 Games／3D／Maker。網站放在 Cloudfla
 - 改社群連結：`網站/js/social.js`
 - 上線方式：推上 `main` 就會自動發布到 Cloudflare（約 2 分鐘）。`.github/workflows/sync.yml` 每 10 分鐘也會檢查一次，把公開而且有開 GitHub Pages 的倉庫同步到 `solothunder.com/<倉庫>/`。要馬上同步：`gh workflow run sync.yml -R thortsui/solothunder-site`
 - 不搬的遊戲（已發過影片）：`同步/stay-on-github.json`
-- 備援：GitHub Pages 的 `gh-pages` 還留著舊的一份。Cloudflare 出問題時，把 DNS 那 5 筆改回 DNS only（灰雲）就會切回去；要更新備援：`git push -f origin $(git subtree split --prefix 網站 main):gh-pages`
+- 備援：GitHub Pages 的 `gh-pages` 還留著首頁的一份（只有首頁；切回去時，搬過來的遊戲要改連 `thortsui.github.io`）。Cloudflare 出問題時，把 DNS 那 5 筆改回 DNS only（灰雲）就會切回去；要更新備援：`git push -f origin $(git subtree split --prefix 網站 main):gh-pages`
 - 設計稿和選版截圖只留在電腦，沒有上傳
 
 ## 修改紀錄（由 Claude 協助修改）
