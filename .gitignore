@@ -8,3 +8,5 @@ __pycache__/
 .claude/settings.local.json
 dist/
 .wrangler/
+# 建置時從 games.js 產生
+同步/released.json

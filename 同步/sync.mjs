@@ -1,6 +1,5 @@
-// 把首頁和所有「公開、有開 GitHub Pages」的倉庫合成一個資料夾，給 wrangler 上傳到 Cloudflare。
-// 新倉庫只要公開並開了 Pages，下一次同步就會自動收進來，不用改這個檔。
-// stay-on-github.json 裡的倉庫不搬，維持原本的 github.io 網址（目前沒有）。
+// 把首頁和 games.js 列出的遊戲合成一個資料夾，給 wrangler 上傳到 Cloudflare。
+// 新遊戲發過影片後，加進 網站/js/games.js 就會自動收進來，不用改這個檔。
 // 用法：node 同步/sync.mjs <輸出資料夾>
 //   ONLY=repo1,repo2  只處理指定倉庫（本機測試用）
 //   FORCE=1           沒有變動也照樣重做
@@ -11,42 +10,24 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const run = promisify(execFile);
-const OWNER = 'thortsui', SITE_REPO = 'solothunder-site';
+const OWNER = 'thortsui';
 const STATE_URLS = (process.env.STATE_URLS || 'https://solothunder.com/sync-state.json').split(',');
 const MAX_FILE = 25 * 1024 * 1024, MAX_FILES = 19500;   // Cloudflare 免費版：單檔 25 MiB、總數 20,000
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.resolve(process.argv[2] || 'dist');
-const STAY = new Set(JSON.parse(await fs.readFile(path.join(root, '同步', 'stay-on-github.json'), 'utf8')));
 const git = (args, cwd) => run('git', args, {cwd, maxBuffer: 1 << 26, env: {...process.env, GIT_LFS_SKIP_SMUDGE: '1', GIT_TERMINAL_PROMPT: '0'}});
 
 async function output(changed) {
   if (process.env.GITHUB_OUTPUT) await fs.appendFile(process.env.GITHUB_OUTPUT, `changed=${changed}\n`);
 }
 
+// 只發布首頁 games.js 列出來的遊戲（發過影片的）；沒列的還在測試，官網上打不開
 async function listRepos() {
-  const headers = {'user-agent': 'site-sync', accept: 'application/vnd.github+json'};
-  if (process.env.GITHUB_TOKEN) headers.authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
-  const all = [];
-  for (let page = 1; ; page++) {
-    let r;
-    for (let i = 0; i < 4; i++) {
-      r = await fetch(`https://api.github.com/users/${OWNER}/repos?type=owner&per_page=100&page=${page}`, {headers}).catch(e => ({ok: false, status: e.message}));
-      if (r.ok) break;
-      await new Promise(ok => setTimeout(ok, 3000));
-    }
-    if (!r.ok) {   // Cloudflare 的機器和別人共用網路，GitHub 有時會拒絕；改用線上現有的清單，已上線的遊戲照樣能更新
-      const live = JSON.parse(await liveState() || '{}').games;
-      if (!live) throw new Error(`讀不到倉庫清單：${r.status}`);
-      console.log(`GitHub 清單暫時讀不到（${r.status}），先更新已上線的遊戲；新倉庫等下一次`);
-      return Object.keys(live).filter(n => !STAY.has(n)).map(name => ({name, url: `https://github.com/${OWNER}/${name}.git`}));
-    }
-    const list = await r.json();
-    all.push(...list);
-    if (list.length < 100) break;
-  }
+  const js = await fs.readFile(path.join(root, '網站', 'js', 'games.js'), 'utf8');
+  const names = [...new Set([...js.matchAll(/^[^/\n]*url:HERE\+'([A-Za-z0-9._-]+)\/'/gm)].map(m => m[1]))];
+  await fs.writeFile(path.join(root, '同步', 'released.json'), JSON.stringify(names));   // worker.js 用同一份清單
   const only = process.env.ONLY?.split(',');
-  return all.filter(r => !r.private && r.has_pages && r.name !== SITE_REPO && !STAY.has(r.name) && (!only || only.includes(r.name)))
-    .map(r => ({name: r.name, url: r.clone_url}));
+  return names.filter(n => !only || only.includes(n)).map(name => ({name, url: `https://github.com/${OWNER}/${name}.git`}));
 }
 
 // 需要先建置的專案（例如單字魂）會把成品放在 gh-pages，有就用它；沒有就用 main
@@ -101,7 +82,7 @@ async function pool(items, n, fn) {
 }
 
 const repos = (await pool(await listRepos(), 6, resolve)).sort((a, b) => a.name.localeCompare(b.name));
-if (!repos.length) throw new Error('一個倉庫都沒找到，先不更新，避免把線上的遊戲清掉');
+if (!repos.length) throw new Error('games.js 裡一支遊戲都沒找到，先不更新，避免把線上的遊戲清掉');
 // 用內容算，不管在哪台機器、抓多少歷史紀錄，結果都一樣
 const siteSha = (await git(['rev-parse', 'HEAD:網站', 'HEAD:同步', 'HEAD:wrangler.jsonc'], root)).stdout.trim().split('\n').map(s => s.slice(0, 12)).join('-');
 const state = JSON.stringify({site: siteSha, games: Object.fromEntries(repos.map(r => [r.name, r.sha]))}, null, 1);

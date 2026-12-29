@@ -21,7 +21,7 @@ window.CATEGORIES=[
   {id:'camera',name:'鏡頭體感'},     // 用手機或電腦鏡頭玩
 ];
 
-// 每支遊戲都是 solothunder.com/<倉庫名>/，會自動同步
+// 每支遊戲都是 solothunder.com/<倉庫名>/，會自動同步；沒列在這裡的遊戲不會發布
 const HERE='https://solothunder.com/',ART='assets/covers/';
 window.GAMES=[
   {name:'黏土冰淇淋店',url:HERE+'Ice-cream-game/',

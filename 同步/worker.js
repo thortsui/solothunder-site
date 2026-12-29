@@ -1,13 +1,12 @@
 // 只有在 Cloudflare 上找不到檔案時才會跑到這裡：
-// 改去原本的 GitHub Pages 拿（超過 25 MiB 的模型、剛開還沒同步的新遊戲）。
-import stay from './stay-on-github.json';
+// 改去原本的 GitHub Pages 拿（超過 25 MiB 的模型）。只限首頁列出的遊戲，其他一律 404。
+import released from './released.json';
 const ORIGIN = 'https://thortsui.github.io';
 export default {
   async fetch(request) {
     const url = new URL(request.url);
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method Not Allowed', {status: 405});
-    if (!/^\/([A-Za-z0-9._-]+\/|[A-Za-z0-9_-]+$)/.test(url.pathname)) return new Response('找不到這個頁面', {status: 404, headers: {'content-type': 'text/plain; charset=utf-8'}});
-    if (stay.includes(url.pathname.split('/')[1])) return Response.redirect(ORIGIN + url.pathname + url.search, 302);   // 沒搬的遊戲直接轉去原網址
+    if (!released.includes(url.pathname.split('/')[1])) return new Response('找不到這個頁面', {status: 404, headers: {'content-type': 'text/plain; charset=utf-8'}});
     const headers = new Headers();
     for (const h of ['range', 'if-none-match', 'if-modified-since', 'accept']) if (request.headers.has(h)) headers.set(h, request.headers.get(h));
     const res = await fetch(ORIGIN + url.pathname + url.search, {method: request.method, headers, redirect: 'manual'});
