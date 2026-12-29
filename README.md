@@ -10,6 +10,8 @@ solothunder.com 的首頁，分頁有 Games／3D／Maker。網站放在 Cloudfla
 
 - 預覽：用瀏覽器打開 `網站/index.html`
 - 加遊戲、改名稱、放封面：只改 `網站/js/games.js`
+- 首頁只放「已經發過影片」的遊戲；測試中的放在 `待上架/`（不會發布到首頁），發片後再搬過去
+- 輪播順序：最近發片的 3 支，接著是影片觀看加按讚最高的 2 支，重複的只放一次
 - 改社群連結：`網站/js/social.js`
 - 上線方式：推上 `main` 就會自動發布到 Cloudflare（約 2 分鐘）。`.github/workflows/sync.yml` 每 10 分鐘也會檢查一次，把公開而且有開 GitHub Pages 的倉庫同步到 `solothunder.com/<倉庫>/`。要馬上同步：`gh workflow run sync.yml -R thortsui/solothunder-site`
 - 不搬的遊戲寫在 `同步/stay-on-github.json`（目前沒有）
@@ -28,3 +30,4 @@ solothunder.com 的首頁，分頁有 Games／3D／Maker。網站放在 Cloudfla
 - 2026-12-29：新增 `同步/` 和 `.github/workflows/sync.yml`，準備改放 Cloudflare：公開而且有開 GitHub Pages 的倉庫更新後會自動同步到 `solothunder.com/<倉庫>/`；已發過影片的四支列在 `同步/stay-on-github.json`，留在原網址。本機測過，還沒啟用（等 Cloudflare 金鑰）。
 - 2026-12-29：正式改由 Cloudflare 提供（DNS 改成橘雲、開啟自動轉 https），啟用自動同步。7 支還沒發影片的遊戲改連 `solothunder.com/<倉庫>/`，都確認能開，內容和原網址相同；四支發過影片的留在原網址。
 - 2026-12-29：其餘 4 支（手出法隨、上課摸魚、移動聖誕樹、黏土冰淇淋店）也放到 `solothunder.com/<倉庫>/`，舊的 GitHub 連結保留。修正多支遊戲放在同一網域時，手機會當成同一個 App 的問題。11 個新網址都確認能開。
+- 2026-12-29：首頁只留發過影片的 4 支（黏土冰淇淋店、移動聖誕樹、上課摸魚、手出法隨），其餘 7 支移到 `待上架/`；輪播改成最新 3 支加熱門 2 支（去掉重複後是 4 支），補上移動聖誕樹的輪播圖，重做分享預覽圖。4 個連結都確認能開。
