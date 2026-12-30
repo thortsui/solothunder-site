@@ -4,6 +4,7 @@
   --slab:url(../assets/tab-off.webp); --slab-on:url(../assets/tab-on.webp);
   /* 按鈕材質：金礦石、黑曜石（四邊無縫，顯示寬 256px）、黑曜石圓片。圖還沒到時先用後面的底色 */
   --ore:url(../assets/ore-gold.webp); --glass:url(../assets/obsidian.webp); --disc:url(../assets/obsidian-disc.webp);
+  --edge:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 0 5px #000; /* 白字黑邊，介紹頁用 */
   --gold:#ffc34d; --text:#f4f1ea; --dim:#d2ccc0;
   --top-h:76px; --pad:40px; --gap:20px;
   --hero-h:max(320px,calc(100vh - 240px));
@@ -150,6 +151,7 @@ main:focus{outline:0}
 .numbers b,.plays b{color:var(--gold);font-variant-numeric:tabular-nums}
 .numbers{position:relative;z-index:1;margin-bottom:14px;text-shadow:0 0 6px #000,0 1px 3px #000}
 .plays{margin:-8px 0 16px}
+.plays b{color:#fff;text-shadow:var(--edge)}
 /* 節日標籤 */
 .season{padding:2px 12px;background:linear-gradient(112deg,#0000 12%,#dbe6f566 20%,#dbe6f51f 33%,#0000 33.5%),radial-gradient(56% 70% at 50% 50%,#07090cb3 40%,#07090c00),var(--glass) -20px -60px/200px #0b0d11;box-shadow:inset 0 1px #dfe6f0a6,inset 1px 0 #aab4c166,inset 0 -1px #6b7685a6,inset -1px 0 #6b768566;color:var(--gold);text-shadow:0 0 3px #000,0 1px 2px #000;font-size:14px;font-weight:700;line-height:1.5;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
 .card .season{position:absolute;left:10px;top:10px}
@@ -187,7 +189,7 @@ li.zap .card{filter:brightness(1.15)}
 .early form button{padding:0 18px}
 .early form p{flex-basis:100%;text-align:center;color:#ff9d7a;font-weight:700}
 .early form p:empty{display:none}
-.testing{margin-top:6px;color:#ffb35c;font-weight:700}
+.testing{margin-top:6px;color:#fff;text-shadow:var(--edge);font-weight:700}
 
 /* ---- 3D／遊戲作者 ---- */
 .soon{margin:32px var(--pad);min-height:52vh;display:grid;place-content:center;text-align:center;border-radius:16px;background:#0a0a0ae0;box-shadow:inset 0 6px 22px #000,0 1px 0 #ffffff2e}
@@ -205,9 +207,12 @@ li.zap .card{filter:brightness(1.15)}
 .talk-go{display:grid;place-items:center}
 
 /* ---- 遊戲介紹頁 ---- */
-.detail{display:grid;grid-template:"back back" auto "pic main" auto "how how" auto/minmax(0,1.1fr) minmax(0,1fr);gap:18px 36px;max-width:1240px;margin:24px auto 48px;padding:20px 28px 32px;border-radius:16px;background:#0a0a0af0;box-shadow:inset 0 6px 22px #000,0 1px 0 #ffffff2e}
+.detail{display:grid;grid-template:"back back" auto "pic main" auto "how how" auto "share share" auto/minmax(0,1.1fr) minmax(0,1fr);gap:18px 36px;max-width:1240px;margin:24px auto 48px;padding:20px 28px 32px;border-radius:16px;background:#0a0a0af0;box-shadow:inset 0 6px 22px #000,0 1px 0 #ffffff2e}
+/* 介紹頁的標題是空心字：白色外框、中間黑色。先畫框再填黑（paint-order），可變字型筆畫重疊的線才不會露出來；
+   框有一半在字的外面，所以看得到的粗細是 --line 的一半。陰影用 filter，連框一起投影 */
+.detail :is(h2,h3){--line:clamp(2.6px,.085em,5px);color:#000;-webkit-text-stroke:var(--line) #fff;paint-order:stroke fill;letter-spacing:.03em;text-shadow:none;filter:drop-shadow(0 0 2px #000) drop-shadow(0 2px 3px #000)}
 .detail h2{font-size:clamp(27px,3.6vw,46px);line-height:1.2;outline:0}
-.detail h3{font-size:18px;font-weight:900;line-height:1.4;color:var(--gold)}
+.detail h3{font-size:23px;font-weight:700;line-height:1.35} /* 小字的筆畫太粗會糊在一起，所以用 700 */
 .detail-back{grid-area:back;justify-self:start;height:44px;padding:0 20px;font-size:16px}
 .detail-pic{grid-area:pic;width:100%;aspect-ratio:3/2;border-radius:16px;overflow:hidden;box-shadow:0 0 0 3px #070707,0 0 9px 4px #000}
 .detail-pic img{width:100%;height:100%;object-fit:cover}
@@ -219,10 +224,15 @@ li.zap .card{filter:brightness(1.15)}
 .tags li{padding:3px 14px;background:#22262b;color:#eef0f2;font-weight:700;clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
 .how{grid-area:how;display:grid;gap:14px;max-width:820px;font-size:17px}
 .how ol{margin-top:6px;padding-left:1.5em;display:grid;gap:8px}
-.how li::marker{color:var(--gold);font-weight:900}
-.how-dev b{color:var(--gold);margin-right:.6em}
+.how ol{text-shadow:var(--edge)}
+.how li::marker{color:#fff;font-weight:900}
+.how-dev b{color:#fff;text-shadow:var(--edge);margin-right:.6em}
 .how-dev{display:grid;gap:8px}
 .home-tip{font-size:14px;color:var(--dim);border-top:1px solid #ffffff2e;padding-top:12px}
+/* 分享：寬度固定，換成「已複製連結」時才不會跳 */
+.share{grid-area:share;display:grid;justify-items:center;gap:10px;margin-top:6px;padding-top:18px;border-top:1px solid #ffffff2e;text-align:center}
+.share-btn{width:min(260px,100%);height:52px;font-size:18px}
+.share-url{max-width:100%;scroll-margin:16px;padding:10px 14px;background:#000;border:1px solid #8d9baa;border-radius:6px;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;-webkit-touch-callout:default}
 
 /* ---- 進站石牆 ---- */
 .gate{display:none}
@@ -281,7 +291,7 @@ li.zap .card{filter:brightness(1.15)}
   .cats{gap:6px;flex-wrap:wrap}.cats button{flex:1 0 auto;padding:0 8px}.cats [data-cat=early]{flex-grow:0}
   .author-list{grid-template-columns:1fr;gap:12px;margin-top:18px}.author-list a{height:62px;font-size:19px}
   .card{border-radius:14px}.card b{font-size:15px}
-  .detail{grid-template:"back" auto "pic" auto "main" auto "how" auto/minmax(0,1fr)}
+  .detail{grid-template:"back" auto "pic" auto "main" auto "how" auto "share" auto/minmax(0,1fr)}
   .detail-pic{aspect-ratio:auto;height:clamp(110px,26vh,240px);height:clamp(110px,26svh,240px)}
   .play-btn{margin:10px 0 18px;height:56px}
 }
@@ -291,4 +301,9 @@ li.zap .card{filter:brightness(1.15)}
   .slide-name{font-size:24px}.slide .season{display:none}.slide-go{margin:0;padding:7px 18px;font-size:16px;flex:none}
   .arrow{top:42%}
 }
+/* 不夠高時，輪播的箭頭會壓到名稱、「看介紹」或節日標籤：直拿手機把箭頭往上移一點，手機橫拿和窄視窗把字往右讓開 */
+@media(max-width:600px) and (min-height:721px) and (max-height:820px){.arrow{top:40%}}
+@media(min-width:601px) and (max-width:860px) and (max-height:840px){.slide-info{left:64px}}
+@media(min-width:601px) and (max-width:860px) and (max-height:600px){.slide-info{bottom:40px}}
+@media(min-width:861px) and (max-width:1050px) and (max-height:740px){.slide-info{left:92px}}
 @media(prefers-reduced-motion:reduce){.cats .shine::after{animation:none}*{transition-duration:.01ms!important}.hero.fade .slide{transition:opacity .4s,visibility .4s!important}}

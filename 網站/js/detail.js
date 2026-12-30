@@ -19,6 +19,28 @@ function homeTip(g){
   return[make('p','home-tip',`想把《${g.name}》加入主畫面？先按「開始遊戲」，進到遊戲後再加入，${as}。在這一頁加入的會是官網，不是遊戲。${STEPS[d]}`)];
 }
 
+/* 分享：直接複製遊戲的網址。IG 這類 App 內建的瀏覽器可能不給用 clipboard，就改用舊方法；都不行就把網址顯示出來讓人長按 */
+function oldCopy(text){
+  const t=make('textarea'),was=document.activeElement;t.value=text;t.readOnly=true;t.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px';
+  document.body.append(t);let ok=false;
+  try{t.focus({preventScroll:true});t.setSelectionRange(0,text.length);ok=document.execCommand('copy')}catch(e){}
+  t.remove();if(was)was.focus({preventScroll:true});return ok;
+}
+function share(g){
+  const url=new URL(g.url,location.href).href,btn=make('button','obsidian share-btn','分享遊戲'),said=make('p','sr'),help=make('p','','沒辦法自動複製，請長按下面的網址複製：'),link=make('p','share-url',url);
+  btn.type='button';said.setAttribute('role','status');help.hidden=link.hidden=true;let timer=0,turn=0;
+  btn.onclick=async()=>{
+    const n=++turn;let ok=false;clearTimeout(timer);said.textContent='';
+    try{await navigator.clipboard.writeText(url);ok=true}catch(e){}
+    if(n!==turn||!btn.isConnected)return; // 又按了一次，或已經換到別的畫面
+    ok=ok||oldCopy(url);
+    help.hidden=link.hidden=ok;btn.textContent=ok?'已複製連結':'分享遊戲';said.textContent=ok?'已複製連結':help.textContent+url;
+    if(ok)timer=setTimeout(()=>{btn.textContent='分享遊戲';said.textContent=''},2000);
+    else link.scrollIntoView({block:'nearest'});
+  };
+  return make('div','share',btn,said,help,link);
+}
+
 window.renderGame=g=>{
   const back=make('a','obsidian detail-back','回到遊戲列表');back.href='#games';
   const h=make('h2','',g.name||'遊戲');h.id='t-game';h.tabIndex=-1;
@@ -36,6 +58,7 @@ window.renderGame=g=>{
   if((g.guide||[]).length||dev.length)how.append(block('基礎教學',...(g.guide||[]).length?[make('ol','',...g.guide.map(t=>make('li','',t)))]:[]));
   if(dev.length)how.append(make('div','how-dev',...dev));
   how.append(...homeTip(g));if(how.childNodes.length)kids.push(how);
+  if(!g.early)kids.push(share(g)); // 搶先體驗要密碼才看得到，不放分享
   panel.replaceChildren(...kids);paintStats();
 };
 })();
