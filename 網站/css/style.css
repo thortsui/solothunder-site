@@ -210,14 +210,15 @@ li.zap .card{filter:brightness(1.15)}
 .detail{display:grid;grid-template:"back back" auto "pic main" auto "how how" auto "share share" auto/minmax(0,1.1fr) minmax(0,1fr);gap:18px 36px;max-width:1240px;margin:24px auto 48px;padding:20px 28px 32px;border-radius:16px;background:#0a0a0af0;box-shadow:inset 0 6px 22px #000,0 1px 0 #ffffff2e}
 /* 介紹頁的標題是空心字：白色外框、中間黑色。先畫框再填黑（paint-order），可變字型筆畫重疊的線才不會露出來；
    框有一半在字的外面，所以看得到的粗細是 --line 的一半。陰影用 filter，連框一起投影 */
-.detail :is(h2,h3){--line:clamp(2.6px,.085em,5px);color:#000;-webkit-text-stroke:var(--line) #fff;paint-order:stroke fill;letter-spacing:.03em;text-shadow:none;filter:drop-shadow(0 0 2px #000) drop-shadow(0 2px 3px #000)}
+:is(.detail :is(h2,h3),.share-in h2){--line:clamp(2.6px,.085em,5px);color:#000;-webkit-text-stroke:var(--line) #fff;paint-order:stroke fill;letter-spacing:.03em;text-shadow:none;filter:drop-shadow(0 0 2px #000) drop-shadow(0 2px 3px #000)}
 .detail h2{font-size:clamp(27px,3.6vw,46px);line-height:1.2;outline:0}
 .detail h3{font-size:23px;font-weight:700;line-height:1.35} /* 小字的筆畫太粗會糊在一起，所以用 700 */
-/* 返回：和輪播箭頭同一種黑曜石圓片，中間是金色叉叉 */
-.detail-back{grid-area:back;justify-self:end;display:grid;place-items:center;width:52px;height:52px;margin:-4px -6px -6px 0;border-radius:50%;background:var(--disc) center/100% 100% no-repeat}
-.detail-back svg{width:30px;height:30px;filter:drop-shadow(0 1px 2px #000)}
-@media(hover:hover){.detail-back:hover svg{filter:brightness(1.2) drop-shadow(0 0 2px #000) drop-shadow(0 0 6px #ffae2e)}}
-.detail-back:active{background-size:92% 92%}.detail-back:active svg{filter:brightness(.8)}
+/* 叉叉（返回、關閉分享視窗）：和輪播箭頭同一種黑曜石圓片，中間是金色叉叉 */
+.detail-back{grid-area:back;justify-self:end;margin:-4px -6px -6px 0}
+.x-btn{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--disc) center/100% 100% no-repeat}
+.x-btn svg{width:30px;height:30px;filter:drop-shadow(0 1px 2px #000)}
+@media(hover:hover){.x-btn:hover svg{filter:brightness(1.2) drop-shadow(0 0 2px #000) drop-shadow(0 0 6px #ffae2e)}}
+.x-btn:active{background-size:92% 92%}.x-btn:active svg{filter:brightness(.8)}
 .detail-pic{grid-area:pic;width:100%;aspect-ratio:3/2;border-radius:16px;overflow:hidden;box-shadow:0 0 0 3px #070707,0 0 9px 4px #000}
 .detail-pic img{width:100%;height:100%;object-fit:cover}
 .detail-main{grid-area:main}
@@ -236,7 +237,24 @@ li.zap .card{filter:brightness(1.15)}
 /* 分享：寬度固定，換成「已複製連結」時才不會跳 */
 .share{grid-area:share;display:grid;justify-items:center;gap:10px;margin-top:6px;padding-top:18px;border-top:1px solid #ffffff2e;text-align:center}
 .share-btn{width:min(260px,100%);height:52px;font-size:18px}
-.share-url{max-width:100%;scroll-margin:16px;padding:10px 14px;background:#000;border:1px solid #8d9baa;border-radius:6px;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;-webkit-touch-callout:default}
+/* 分享視窗（js/detail.js）：遊戲名稱、QR Code、網址。外面那層 dialog 沒有內距，點到它就是點到視窗外 */
+.share-box{margin:auto;padding:0;border:0;width:min(400px,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow:auto;overscroll-behavior:contain;border-radius:16px;color:var(--text);text-shadow:var(--edge);background:linear-gradient(#0a0a0ad9,#0a0a0ad9),url(../assets/decor/stone.webp) center top/900px #0b0b0b;box-shadow:inset 0 1px 0 #ffffff4d,inset 0 0 0 1px #ffffff26,0 0 0 3px #070707,0 10px 40px 10px #000}
+.share-box::backdrop{background:#000c}
+.share-in{position:relative;display:grid;justify-items:center;gap:8px;padding:14px 16px 16px;text-align:center}
+.share-in h2{display:grid;place-items:center;min-height:48px;padding:0 48px;font-size:clamp(24px,7vw,30px);line-height:1.2;outline:0}
+.share-in .x-btn{position:absolute;right:8px;top:8px}
+.share-qr{display:grid;place-items:center;min-height:160px}
+.share-qr canvas{display:block;image-rendering:pixelated}
+.share-scan{font-size:19px;font-weight:700;color:#fff}
+.share-url{max-width:100%;padding:7px 12px;background:#000;border:1px solid #8d9baa;border-radius:6px;font-size:15px;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;-webkit-touch-callout:default}
+.share-url span{white-space:nowrap}
+.share-state{min-height:24px;text-wrap:balance;font-weight:700;color:#fff}
+@media(orientation:landscape) and (max-height:560px){
+  .share-box{width:min(620px,calc(100vw - 24px))}
+  .share-in{grid-template:1fr auto auto auto 1fr/auto minmax(0,1fr);gap:8px 18px;align-items:center;justify-items:start;text-align:left;padding:14px 16px}
+  .share-qr{grid-area:1/1/-1/2}.share-in :is(h2,.share-scan,.share-url,.share-state){grid-column:2}
+  .share-in h2{grid-row:1;align-self:end;padding:0 48px 0 0;font-size:26px}.share-scan{grid-row:2}.share-url{grid-row:3}.share-state{grid-row:4}
+}
 
 /* ---- 進站石牆 ---- */
 .gate{display:none}

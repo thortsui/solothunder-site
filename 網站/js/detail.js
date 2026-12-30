@@ -19,33 +19,75 @@ function homeTip(g){
   return[make('p','home-tip',`想把《${g.name}》加入主畫面？先按「開始遊戲」，進到遊戲後再加入，${as}。在這一頁加入的會是官網，不是遊戲。${STEPS[d]}`)];
 }
 
-/* 分享：直接複製遊戲的網址。IG 這類 App 內建的瀏覽器可能不給用 clipboard，就改用舊方法；都不行就把網址顯示出來讓人長按 */
+/* 叉叉：黑邊、金色漸層（像金礦石有深有淺）、上緣一道亮光；外面的黑曜石圓片是 style.css 的 .x-btn。
+   漸層的 id 不能重複，所以介紹頁和分享視窗各給一個名字 */
+const cross=id=>`<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="x-gold-${id}" gradientUnits="userSpaceOnUse" x1="4" y1="3" x2="19" y2="21"><stop stop-color="#fff3b0"/><stop offset=".22" stop-color="#f2b93a"/><stop offset=".4" stop-color="#a8691a"/><stop offset=".55" stop-color="#ffdc78"/><stop offset=".75" stop-color="#d08f25"/><stop offset="1" stop-color="#7d4a0c"/></linearGradient></defs><path d="M5 5l14 14M19 5L5 19" stroke="#0b0600" stroke-width="6.4"/><path d="M5 5l14 14M19 5L5 19" stroke="url(#x-gold-${id})" stroke-width="4.2"/><path d="M4.7 4l6.2 6.2M19.3 4l-6.2 6.2" stroke="#fffbe0b3" stroke-width=".8"/></svg>`;
+
+/* ---- 分享 ---- 按下去就複製遊戲的網址，同時跳出 QR Code 視窗 */
+/* IG 這類 App 內建的瀏覽器可能不給用 clipboard，就改用舊方法。視窗開著時外面的東西不能聚焦，輸入框要放在視窗裡 */
 function oldCopy(text){
   const t=make('textarea'),was=document.activeElement;t.value=text;t.readOnly=true;t.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px';
-  document.body.append(t);let ok=false;
+  dlg.append(t);let ok=false;
   try{t.focus({preventScroll:true});t.setSelectionRange(0,text.length);ok=document.execCommand('copy')}catch(e){}
   t.remove();if(was)was.focus({preventScroll:true});return ok;
 }
+let qrReady=null;
+const loadQR=()=>qrReady||=new Promise((ok,no)=>{const s=make('script');s.src='js/qr.js';s.onload=ok;s.onerror=()=>{qrReady=null;s.remove();no()};document.head.append(s)});
+
+const dlg=make('dialog','share-box'),root=document.documentElement;
+const title=make('h2'),shut=make('button','x-btn'),code=make('canvas'),pic=make('div','share-qr',code),scan=make('p','share-scan'),link=make('p','share-url'),state=make('p','share-state');
+title.id='t-share';title.tabIndex=-1;title.autofocus=true;dlg.setAttribute('aria-labelledby','t-share');shut.type='button';shut.title='關閉';shut.setAttribute('aria-label','關閉');shut.innerHTML=cross('share');
+code.setAttribute('role','img');state.setAttribute('role','status');
+dlg.append(make('div','share-in',title,pic,scan,link,state,shut));document.body.append(dlg);
+let from=null,url='',openAt=0,leaving=false,downOut=false,turn=0; // from＝按下的分享按鈕，null 就是視窗沒開
+
+/* 橫的矮畫面排成左右兩欄（和 style.css 的 share-box 用同一個條件），QR Code 才夠大 */
+const wide=matchMedia('(orientation:landscape) and (max-height:560px)');
+function paint(){
+  const room=wide.matches?Math.min(288,innerHeight-52,innerWidth*.46):Math.min(288,innerWidth-56,innerHeight-280);
+  loadQR().then(()=>{if(!from)return;drawQR(code,url,room);code.hidden=false;scan.textContent='掃描就能玩'})
+    .catch(()=>{if(!from)return;code.hidden=true;scan.textContent='QR Code 沒有載入，請用下面的網址'});
+}
+/* 多放一筆瀏覽紀錄，手機的返回鍵才會先關視窗、不會離開介紹頁。不帶 inside，site.js 的叉叉才不會把它當成首頁的下一頁 */
+const push=()=>history.pushState({share:true},'');
+function openShare(g,btn){
+  if(from)return;
+  from=btn;url=new URL(g.url,location.href).href;const n=++turn,cut=url.lastIndexOf('/',url.length-2)+1; // 網址太長時從倉庫名前面換行
+  const copied=navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject(); // 要在視窗打開前先送出
+  title.textContent=g.name||'遊戲';link.replaceChildren(url.slice(0,cut),make('wbr'),make('span','',url.slice(cut)));state.textContent='';code.hidden=true;scan.textContent='掃描就能玩';code.setAttribute('aria-label',`《${g.name}》的 QR Code`);
+  const bar=innerWidth-root.clientWidth;root.style.overflow='hidden';if(bar)root.style.paddingRight=bar+'px'; // 背景不能捲；補上捲軸的寬度，版面才不會跳
+  dlg.showModal();title.focus({preventScroll:true});openAt=performance.now();downOut=false;
+  if(!leaving)push();
+  paint();
+  copied.then(()=>true,()=>n===turn&&from?oldCopy(url):false).then(ok=>{if(n===turn&&from)state.textContent=ok?'已複製連結':'沒辦法自動複製，請長按網址複製'});
+}
+/* back＝要不要把多放的那一筆紀錄退掉；按返回鍵或換頁造成的關閉就不用 */
+function closeShare(back){
+  if(!from)return;
+  const btn=from;from=null;if(dlg.open)dlg.close();
+  root.style.overflow=root.style.paddingRight='';
+  if(back&&history.state&&history.state.share){leaving=true;history.back()}
+  if(btn.isConnected)btn.focus({preventScroll:true});
+}
+/* 剛打開 0.5 秒內的點擊不算，連點兩下才不會馬上關掉 */
+const early=()=>performance.now()-openAt<500;
+shut.onclick=()=>{if(!early())closeShare(true)};
+dlg.addEventListener('pointerdown',e=>{downOut=e.target===dlg});
+dlg.addEventListener('click',e=>{if(e.target===dlg&&downOut&&!early())closeShare(true)}); // 視窗外面；從裡面拖曳選字到外面不算
+dlg.addEventListener('touchmove',e=>{if(e.target===dlg)e.preventDefault()},{passive:false});
+dlg.addEventListener('cancel',e=>{e.preventDefault();closeShare(true)}); // Esc
+dlg.addEventListener('close',()=>{if(!dlg.open)closeShare(true)});
+addEventListener('popstate',()=>{if(leaving){leaving=false;if(from)push();return}closeShare(false)}); // leaving：剛關掉又馬上再打開，補回那一筆
+addEventListener('hashchange',()=>{leaving=false;closeShare(false)});
+addEventListener('resize',()=>{if(from)paint()});wide.addEventListener('change',()=>{if(from)paint()}); // 轉向時 resize 可能比 wide 早到
+
 function share(g){
-  const url=new URL(g.url,location.href).href,btn=make('button','obsidian share-btn','分享遊戲'),said=make('p','sr'),help=make('p','','沒辦法自動複製，請長按下面的網址複製：'),link=make('p','share-url',url);
-  btn.type='button';said.setAttribute('role','status');help.hidden=link.hidden=true;let timer=0,turn=0;
-  btn.onclick=async()=>{
-    const n=++turn;let ok=false;clearTimeout(timer);said.textContent='';
-    try{await navigator.clipboard.writeText(url);ok=true}catch(e){}
-    if(n!==turn||!btn.isConnected)return; // 又按了一次，或已經換到別的畫面
-    ok=ok||oldCopy(url);
-    help.hidden=link.hidden=ok;btn.textContent=ok?'已複製連結':'分享遊戲';said.textContent=ok?'已複製連結':help.textContent+url;
-    if(ok)timer=setTimeout(()=>{btn.textContent='分享遊戲';said.textContent=''},2000);
-    else link.scrollIntoView({block:'nearest'});
-  };
-  return make('div','share',btn,said,help,link);
+  const btn=make('button','obsidian share-btn','分享遊戲');btn.type='button';btn.setAttribute('aria-haspopup','dialog');btn.onclick=()=>openShare(g,btn);
+  loadQR().catch(()=>{});return make('div','share',btn);
 }
 
-/* 返回的叉叉：黑邊、金色漸層（像金礦石有深有淺）、上緣一道亮光；外面的黑曜石圓片在 style.css */
-const CLOSE=`<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="x-gold" gradientUnits="userSpaceOnUse" x1="4" y1="3" x2="19" y2="21"><stop stop-color="#fff3b0"/><stop offset=".22" stop-color="#f2b93a"/><stop offset=".4" stop-color="#a8691a"/><stop offset=".55" stop-color="#ffdc78"/><stop offset=".75" stop-color="#d08f25"/><stop offset="1" stop-color="#7d4a0c"/></linearGradient></defs><path d="M5 5l14 14M19 5L5 19" stroke="#0b0600" stroke-width="6.4"/><path d="M5 5l14 14M19 5L5 19" stroke="url(#x-gold)" stroke-width="4.2"/><path d="M4.7 4l6.2 6.2M19.3 4l-6.2 6.2" stroke="#fffbe0b3" stroke-width=".8"/></svg>`;
-
 window.renderGame=g=>{
-  const back=make('a','detail-back');back.href='#games';back.title='回到遊戲列表';back.setAttribute('aria-label','回到遊戲列表');back.innerHTML=CLOSE;
+  const back=make('a','x-btn detail-back');back.href='#games';back.title='回到遊戲列表';back.setAttribute('aria-label','回到遊戲列表');back.innerHTML=cross('back');
   const h=make('h2','',g.name||'遊戲');h.id='t-game';h.tabIndex=-1;
   const start=make('a','play-btn','開始遊戲');start.href=g.url;
   const facts=make('div','facts'),kinds=[...CATEGORIES,EARLY_CATEGORY].filter(c=>[].concat(g.category||'').includes(c.id)).map(c=>make('li','',c.name));
