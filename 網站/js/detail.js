@@ -41,8 +41,11 @@ function share(g){
   return make('div','share',btn,said,help,link);
 }
 
+/* 返回的叉叉：黑邊、金色漸層（像金礦石有深有淺）、上緣一道亮光；外面的黑曜石圓片在 style.css */
+const CLOSE=`<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="x-gold" gradientUnits="userSpaceOnUse" x1="4" y1="3" x2="19" y2="21"><stop stop-color="#fff3b0"/><stop offset=".22" stop-color="#f2b93a"/><stop offset=".4" stop-color="#a8691a"/><stop offset=".55" stop-color="#ffdc78"/><stop offset=".75" stop-color="#d08f25"/><stop offset="1" stop-color="#7d4a0c"/></linearGradient></defs><path d="M5 5l14 14M19 5L5 19" stroke="#0b0600" stroke-width="6.4"/><path d="M5 5l14 14M19 5L5 19" stroke="url(#x-gold)" stroke-width="4.2"/><path d="M4.7 4l6.2 6.2M19.3 4l-6.2 6.2" stroke="#fffbe0b3" stroke-width=".8"/></svg>`;
+
 window.renderGame=g=>{
-  const back=make('a','obsidian detail-back','回到遊戲列表');back.href='#games';
+  const back=make('a','detail-back');back.href='#games';back.title='回到遊戲列表';back.setAttribute('aria-label','回到遊戲列表');back.innerHTML=CLOSE;
   const h=make('h2','',g.name||'遊戲');h.id='t-game';h.tabIndex=-1;
   const start=make('a','play-btn','開始遊戲');start.href=g.url;
   const facts=make('div','facts'),kinds=[...CATEGORIES,EARLY_CATEGORY].filter(c=>[].concat(g.category||'').includes(c.id)).map(c=>make('li','',c.name));
