@@ -20,7 +20,7 @@
 
    只放「已經發過影片」的遊戲；還在測試的放在 early.js（搶先體驗），發片後再搬過來。
    輪播順序：最近發片的 3 支，接著是影片觀看加按讚最高的 2 支；重複的只放一次。
-   （2026-12-29 排名：冰淇淋店、上課摸魚、移動聖誕樹、手出法隨）
+   （2027-01-02：最近發片是末班車、上課摸魚、手出法隨；觀看加按讚最高是冰淇淋店、上課摸魚。去掉重複，輪播共 4 支）
 
    有網址，而且名稱或封面至少填一個，那一格才可以點。 */
 window.CATEGORIES=[
@@ -34,30 +34,19 @@ window.CATEGORIES=[
 // 每支遊戲都是 solothunder.com/<倉庫名>/，會自動同步；沒列在這裡的遊戲不會發布
 const HERE='https://solothunder.com/',ART='assets/covers/';
 window.GAMES=[
-  {name:'黏土冰淇淋店',url:HERE+'Ice-cream-game/',
-   cover:ART+'ice-cream.webp',wide:ART+'ice-cream-wide.webp',tall:ART+'ice-cream-tall.webp',
-   category:['party'],carousel:true,
-   keywords:'冰淇淋店 冰淇淋 黏土 刨冰 霜淇淋 開店 ice cream clay shop',
-   homeName:'冰淇淋店',players:'1～6 人（多人模式連線）',
-   play:'開一家黏土冰淇淋店：照客人頭上的圖做給他，收錢解鎖整間店。冰可以一直往上疊，也可以拿來丟人。',
-   guide:['先拿甜筒，再按住「互動」挖冰，按越久挖越大。',
-     '照客人頭上的圖做好，對準客人按「互動」給他。',
-     '空手拿托盤上的錢，放進收銀機，才會解鎖新東西。',
-     '和朋友玩：按「多人模式」開房，朋友掃 QR Code 或輸入 6 位數房號。'],
-   phone:'左下搖桿走路，滑動畫面轉視角，右下是「互動」和「丟」。',
-   pc:'WASD 走路，按住滑鼠拖曳轉視角，E 互動，按住 F 再放開就丟出去。'},
-  {name:'移動聖誕樹',url:HERE+'Chistmax-tree-dash/',
-   cover:ART+'christmas-tree.webp',wide:ART+'christmas-tree-wide.webp',tall:ART+'christmas-tree-tall.webp',
-   category:['festival'],carousel:true,festival:'christmas',
-   keywords:'聖誕節 耶誕樹 聖誕老人 christmas chistmax christmax xmas tree dash',
-   players:'1 人',
-   play:'你是一棵會跑的聖誕樹，在客廳裡躲開聖誕老人、雪人、小精靈和馴鹿雪橇，看你能撐多久。',
-   guide:['地上的紅線：跳過去，或走開。',
-     '空中的紅框：蹲下來，或走開。',
-     '寬的紅線是雪橇，只能走開。',
-     '被打到會掉樹葉，樹葉掉光就結束。'],
-   phone:'左下搖桿移動，右下是「跳」和「蹲」（蹲要按住），其他地方左右滑可以轉視角。',
-   pc:'WASD 移動，空白鍵跳，按住 Shift 蹲，左右拖曳滑鼠轉視角。'},
+  {name:'末班車衝衝衝',url:HERE+'Go-to-MRT-game/',
+   cover:ART+'last-train.webp',wide:ART+'last-train-wide.webp',tall:ART+'last-train-tall.webp',
+   category:['party','festival'],carousel:true,festival:'new-year',
+   keywords:'跨年 元旦 新年 捷運 地鐵 車站 MRT 雨傘 101 煙火 末班車 擠捷運 人潮 last train metro new year go to mrt',
+   homeName:'末班車',players:'1～8 人（開房間或自由配對連線，可以加電腦）',
+   play:'跨年夜趕末班車：12:10 出發，用收起來的雨傘推開人潮、用力擠過去，01:00 前走進車廂就成功。被圍住就開傘，把附近的人全部彈飛。',
+   guide:['先玩「單人模式」：只有你和滿站的路人，一局 100 秒，看你幾秒上車。',
+     '雨傘往前戳進人和人的縫裡，撐開就擠過去；往左右揮，把人推開。同一個人被打到第三下就會飛出去。',
+     '按「開傘」會把附近的人全部彈飛，其他玩家也會飛，10 秒用一次。',
+     '「擠」會往前衝。撞到人會被擋住，這時繼續往前推，人群會慢慢讓開。背後也有人潮湧上來，跟著地上的橘色箭頭走。',
+     '和朋友玩：按「開房間」，朋友掃 QR Code 或輸入 6 位數房號，一起搶上車。'],
+   phone:'左下搖桿走路，滑動畫面中間轉視角，右邊拖「雨傘」搖桿揮或戳，再按「開傘」「擠」。',
+   pc:'WASD 走路，按住滑鼠拖曳轉視角，J 左揮、L 右揮、I 前戳，K 擠，E 開傘，Esc 暫停。'},
   {name:'上課摸魚',url:HERE+'Teacher-fight-game/',
    cover:ART+'teacher-fight.webp',wide:ART+'teacher-fight-wide.webp',tall:ART+'teacher-fight-tall.webp',
    category:['party','soul'],carousel:true,
@@ -84,6 +73,30 @@ window.GAMES=[
      '和朋友玩：按「連線模式」開房，朋友輸入 4 位數房號。'],
    phone:'把手機立好再開始，兩手才能比手勢。',
    pc:'要有網路攝影機，坐在鏡頭前約一個手臂遠。'},
+  {name:'黏土冰淇淋店',url:HERE+'Ice-cream-game/',
+   cover:ART+'ice-cream.webp',wide:ART+'ice-cream-wide.webp',tall:ART+'ice-cream-tall.webp',
+   category:['party'],carousel:true,
+   keywords:'冰淇淋店 冰淇淋 黏土 刨冰 霜淇淋 開店 ice cream clay shop',
+   homeName:'冰淇淋店',players:'1～6 人（多人模式連線）',
+   play:'開一家黏土冰淇淋店：照客人頭上的圖做給他，收錢解鎖整間店。冰可以一直往上疊，也可以拿來丟人。',
+   guide:['先拿甜筒，再按住「互動」挖冰，按越久挖越大。',
+     '照客人頭上的圖做好，對準客人按「互動」給他。',
+     '空手拿托盤上的錢，放進收銀機，才會解鎖新東西。',
+     '和朋友玩：按「多人模式」開房，朋友掃 QR Code 或輸入 6 位數房號。'],
+   phone:'左下搖桿走路，滑動畫面轉視角，右下是「互動」和「丟」。',
+   pc:'WASD 走路，按住滑鼠拖曳轉視角，E 互動，按住 F 再放開就丟出去。'},
+  {name:'移動聖誕樹',url:HERE+'Chistmax-tree-dash/',
+   cover:ART+'christmas-tree.webp',wide:ART+'christmas-tree-wide.webp',tall:ART+'christmas-tree-tall.webp',
+   category:['festival'],festival:'christmas',
+   keywords:'聖誕節 耶誕樹 聖誕老人 christmas chistmax christmax xmas tree dash',
+   players:'1 人',
+   play:'你是一棵會跑的聖誕樹，在客廳裡躲開聖誕老人、雪人、小精靈和馴鹿雪橇，看你能撐多久。',
+   guide:['地上的紅線：跳過去，或走開。',
+     '空中的紅框：蹲下來，或走開。',
+     '寬的紅線是雪橇，只能走開。',
+     '被打到會掉樹葉，樹葉掉光就結束。'],
+   phone:'左下搖桿移動，右下是「跳」和「蹲」（蹲要按住），其他地方左右滑可以轉視角。',
+   pc:'WASD 移動，空白鍵跳，按住 Shift 蹲，左右拖曳滑鼠轉視角。'},
 ];
 
 window.isLive=g=>!!(g.url&&(g.name||g.cover));
